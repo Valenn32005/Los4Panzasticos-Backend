@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
-
+from getpokemons import obtener_pokemons
 class pokemons(BaseModel):
     id: int
     nombre: str
@@ -36,6 +36,11 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
+lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 @app_pokemon.get("/")
 def root():
     return {"Bienvenido a mi pagina!"}
+
+@app_pokemon.get("/pokemons/")
+def list():
+    return lista_pokemons
