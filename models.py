@@ -21,3 +21,16 @@ class equipos(BaseModel):
     id: int
     nombre: str
     pokemones: list[int] 
+
+class info_pokemon(BaseModel):
+    id: int
+    imagen: str
+    altura: int
+    peso: int
+    habilidades: list[str]
+    movimientos_por_levelup : list[str]
+    movimientos_por_evolucionar: list[str]
+    movimientos_por_tm: list[str]
+    movimientos_por_huevo: list[str]
+    
+    
