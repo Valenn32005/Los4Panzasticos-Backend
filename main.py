@@ -63,7 +63,7 @@ def mostrar_movimiento(id_movimiento:int):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
 
-app_pokemon.delete("/pokemon/{pokemon_id}",status_code=status.HTTP_204_NO_CONTENT)
+@app_pokemon.delete("/pokemon/{pokemon_id}",status_code=status.HTTP_204_NO_CONTENT)
 
 def eliminar_pokemon_por_id(pokemon_id: int):
     global lista_pokemons
