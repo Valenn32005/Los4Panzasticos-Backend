@@ -38,6 +38,7 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
+
 lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
 @app_pokemon.get("/")
@@ -55,5 +56,8 @@ def mostrar_movimientos():
 
 
 @app_pokemon.get("/moves/{id_movimiento}")
-def mostrar_movimiento(id_movimiento:int) -> movimientos:
-    return obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+def mostrar_movimiento(id_movimiento:int):
+    movimiento = obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    if movimiento is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
+    return movimiento
