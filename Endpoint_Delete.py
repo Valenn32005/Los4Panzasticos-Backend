@@ -4,9 +4,9 @@ from main import lista_pokemons
 
 def eliminar_pokemon_por_id(pokemon_id: int):
     global lista_pokemons
-    pokemon_existente = next((pokemon for pokemon in lista_pokemons if pokemon.id == pokemon_id), None)
-    if pokemon_existente is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pokémon no encontrado")
-
-    lista_pokemons = [pokemon for pokemon in lista_pokemons if pokemon.id != pokemon_id]
-    return {"message": f"Pokémon con ID {pokemon_id} eliminado."}
+    for pokemon in lista_pokemons:
+        if pokemon.id==pokemon_id:
+            lista_pokemons.remove(pokemon)
+            return{"mensaje":f"Pokemon de ID {pokemon_id} eliminado"}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
+        
