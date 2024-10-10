@@ -28,14 +28,16 @@ class equipos(BaseModel):
 
 class info_pokemon(BaseModel):
     id: int
-    imagen: str
+    nombre: str
     altura: int
     peso: int
-    habilidades: list[str]
-    movimientos_por_levelup : list[str]
-    movimientos_por_evolucionar: list[str]
-    movimientos_por_tm: list[str]
-    movimientos_por_huevo: list[str]
+    clase: list[str]
+    habilidades: list[str]    
+    egg_group: list[str]
+    estadisticas:list[int]
+    imagen: str
+    debilidades: list[str]
+    movimientos: list[str]
     
 app_pokemon = FastAPI()
 
@@ -50,6 +52,15 @@ def root():
 def list():
     return lista_pokemons
 
+@app_pokemon.delete("/pokemon/{pokemon_id}")
+
+def eliminar_pokemon_por_id(pokemon_id: int):
+    global lista_pokemons
+    for pokemon in lista_pokemons:
+        if pokemon.id==pokemon_id:
+            lista_pokemons.remove(pokemon)
+            return{"mensaje":f"Pokemon de ID {pokemon_id} eliminado"}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
 @app_pokemon.get("/moves")
 def mostrar_movimientos():
@@ -62,17 +73,3 @@ def mostrar_movimiento(id_movimiento:int):
     if movimiento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
-
-
-
-@app_pokemon.delete("/pokemon/{pokemon_id}")
-
-def eliminar_pokemon_por_id(pokemon_id: int):
-    global lista_pokemons
-    for pokemon in lista_pokemons:
-        if pokemon.id==pokemon_id:
-            lista_pokemons.remove(pokemon)
-            return{"mensaje":f"Pokemon de ID {pokemon_id} eliminado"}
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
-        
-
