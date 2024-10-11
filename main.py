@@ -2,7 +2,8 @@ from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
-
+from Endpoint_get_moves_id_po import obtener_id_pokemons
+from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 
 class pokemons(BaseModel):
     id: int
@@ -51,6 +52,19 @@ def root():
 @app_pokemon.get("/pokemons/")
 def list():
     return lista_pokemons
+
+@app_pokemon.get("pokemons/moves/{id_move}")
+def obtener_pokemons_por_movimiento(id_move:int):
+    pokemon_moves_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon_moves.csv"
+    pokemon_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon.csv"
+    id_pokemons = obtener_id_pokemons(id_move, pokemon_moves_csv)
+    
+    if id_pokemons is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"ID de movimiento no valida")
+    
+    nombres_por_habilidad = obtener_nombres_por_movimiento(id_pokemons, pokemon_csv)
+    return nombres_por_habilidad
+
 
 @app_pokemon.delete("/pokemon/{pokemon_id}")
 
