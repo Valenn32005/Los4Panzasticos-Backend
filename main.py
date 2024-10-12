@@ -67,7 +67,6 @@ def obtener_pokemons_por_movimiento(id_move:int):
 
 
 @app_pokemon.delete("/pokemon/{pokemon_id}")
-
 def eliminar_pokemon_por_id(pokemon_id: int):
     global lista_pokemons
     for pokemon in lista_pokemons:
