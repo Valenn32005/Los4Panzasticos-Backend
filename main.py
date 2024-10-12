@@ -38,7 +38,9 @@ class info_pokemon(BaseModel):
     estadisticas:list[int]
     imagen: str
     debilidades: list[str]
-    movimientos: list[str]
+    movimientos_lvlup: list[str] | None = None
+    movimientos_huevo: list[str] | None = None
+    movimientos_maquina: list[str] | None = None 
     
 app_pokemon = FastAPI()
 
@@ -53,7 +55,7 @@ def root():
 def list():
     return lista_pokemons
 
-@app_pokemon.get("pokemons/moves/{id_move}")
+@app_pokemon.get("/pokemons/moves/{id_move}")
 def obtener_pokemons_por_movimiento(id_move:int):
     pokemon_moves_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon_moves.csv"
     pokemon_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon.csv"
@@ -66,7 +68,7 @@ def obtener_pokemons_por_movimiento(id_move:int):
     return nombres_por_habilidad
 
 
-@app_pokemon.delete("/pokemon/{pokemon_id}")
+@app_pokemon.delete("/pokemons/{pokemon_id}")
 def eliminar_pokemon_por_id(pokemon_id: int):
     global lista_pokemons
     for pokemon in lista_pokemons:
