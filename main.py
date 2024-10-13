@@ -4,6 +4,7 @@ from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
 from Endpoint_get_moves_id_po import obtener_id_pokemons
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
+from get_teams import obtener_equipos
 
 class pokemons(BaseModel):
     id: int
@@ -22,10 +23,18 @@ class movimientos(BaseModel):
     categoria: str
     efecto: str
 
-class equipos(BaseModel):
-    id: int
+class pokemon_equipo(BaseModel):
+    id_pokemon_equipo: int
+    id_pokemon_base: int
+    id_habilidad: int
+    EV: dict['str', 'int']
+    naturaleza: int
+
+class equipo(BaseModel):
+    id_equipo: int
     nombre: str
-    pokemones: list[int] 
+    generacion: int
+    pokemones: list[int] | list[str]
 
 class info_pokemon(BaseModel):
     id: int
@@ -57,8 +66,8 @@ def list():
 
 @app_pokemon.get("/pokemons/moves/{id_move}")
 def obtener_pokemons_por_movimiento(id_move:int):
-    pokemon_moves_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon_moves.csv"
-    pokemon_csv = "/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/pokemon.csv"
+    pokemon_moves_csv = "/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv"
+    pokemon_csv = "/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv"
     id_pokemons = obtener_id_pokemons(id_move, pokemon_moves_csv)
     
     if id_pokemons is None:
@@ -88,3 +97,8 @@ def mostrar_movimiento(id_movimiento:int):
     if movimiento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
+
+@app_pokemon.get("/teams")
+def mostrar_equipos():
+    return obtener_equipos('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
+
