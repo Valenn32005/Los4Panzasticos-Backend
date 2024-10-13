@@ -4,7 +4,7 @@ from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 from get_teams import obtener_equipos
-
+from ENDPOINT_GET_NATURE import obtener_nature
 class pokemons(BaseModel):
     id: int
     nombre: str
@@ -124,3 +124,7 @@ def eliminar_equipos_por_id(equipo_id: int):
             lista_equipos.remove(equipo)
             return f"Equipo con ID: {equipo.id_equipo} eliminado"
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo.id_equipo} no existente")
+
+@app_pokemon.get("/natures")
+def obtener_naturalezas():
+    return obtener_nature()
