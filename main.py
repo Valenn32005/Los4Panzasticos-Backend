@@ -56,6 +56,8 @@ app_pokemon = FastAPI()
 
 lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
+lista_equipos: list[equipo] = []
+
 @app_pokemon.get("/")
 def root():
     return {"Bienvenido a mi pagina!"}
@@ -110,3 +112,11 @@ def mostrar_movimiento(id_movimiento:int):
 def mostrar_equipos():
     return obtener_equipos('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
 
+@app_pokemon.delete("/teams/{equipo_id}")
+def eliminar_equipos_por_id(equipo_id: int):
+    global lista_equipos
+    for equipo.id_equipo in lista_equipos:
+        if equipo.id_equipo == equipo_id:
+            lista_equipos.remove(equipo)
+            return f"Equipo con ID: {equipo.id_equipo} eliminado"
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo.id_equipo} no existente")
