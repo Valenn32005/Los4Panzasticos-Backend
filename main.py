@@ -64,6 +64,14 @@ def root():
 def list():
     return lista_pokemons
 
+@app_pokemon.get("/pokemons/{pokemon_id}")
+def show(pokemon_id: int):
+    from get_pokemon_id import obtener_pokemon
+    pokemon_a_mostrar=obtener_pokemon(pokemon_id)
+    if pokemon_a_mostrar is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
+    return pokemon_a_mostrar.dict(exclude={"movimientos_lvlup","movimientos_huevo","movimientos_maquina"})
+
 @app_pokemon.get("/pokemons/moves/{id_move}")
 def obtener_pokemons_por_movimiento(id_move:int):
     pokemon_moves_csv = "/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv"
