@@ -80,6 +80,18 @@ def obtener_pokemons_por_movimiento(id_move:int):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"ID de movimiento no valida")
     return nombres_por_move
 
+@app_pokemon.get("/pokemons/{id_pokemon}/moves")
+def mostrar_movimientos(id_pokemon: int):
+    from get_pokemon_id import obtener_pokemon
+    moves_por_pokemon=obtener_pokemon(id_pokemon)
+    if moves_por_pokemon is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
+    info_moves= {"movimientos_lvlup":moves_por_pokemon.movimientos_lvlup,
+                 "movimientos_egg":moves_por_pokemon.movimientos_huevo,
+                 "movimientos_maquina": moves_por_pokemon.movimientos_maquina
+                }
+    return info_moves
+
 @app_pokemon.delete("/pokemons/{pokemon_id}")
 def eliminar_pokemon_por_id(pokemon_id: int):
     global lista_pokemons
