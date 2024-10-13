@@ -2,7 +2,6 @@ from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
-from Endpoint_get_moves_id_po import obtener_id_pokemons
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 from get_teams import obtener_equipos
 
@@ -76,16 +75,10 @@ def show(pokemon_id: int):
 
 @app_pokemon.get("/pokemons/moves/{id_move}")
 def obtener_pokemons_por_movimiento(id_move:int):
-    pokemon_moves_csv = "/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv"
-    pokemon_csv = "/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv"
-    id_pokemons = obtener_id_pokemons(id_move, pokemon_moves_csv)
-    
-    if id_pokemons is None:
+    nombres_por_move = obtener_nombres_por_movimiento(id_move)
+    if nombres_por_move is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"ID de movimiento no valida")
-    
-    nombres_por_habilidad = obtener_nombres_por_movimiento(id_pokemons, pokemon_csv)
-    return nombres_por_habilidad
-
+    return nombres_por_move
 
 @app_pokemon.delete("/pokemons/{pokemon_id}")
 def eliminar_pokemon_por_id(pokemon_id: int):
@@ -99,7 +92,6 @@ def eliminar_pokemon_por_id(pokemon_id: int):
 @app_pokemon.get("/moves")
 def mostrar_movimientos():
     return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
-
 
 @app_pokemon.get("/moves/{id_movimiento}")
 def mostrar_movimiento(id_movimiento:int):
