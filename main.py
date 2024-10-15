@@ -5,6 +5,8 @@ from get_moves_id import obtener_movimiento, obtener_movimientos
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 from get_teams import obtener_equipos
 from ENDPOINT_GET_NATURE import obtener_nature
+from get_pokemon_id import obtener_pokemon
+
 class pokemons(BaseModel):
     id: int
     nombre: str
@@ -52,11 +54,11 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
-
 lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
 lista_equipos: list[equipo] = []
 
+#ENDPOINTS POKEMONS
 @app_pokemon.get("/")
 def root():
     return {"Bienvenido a mi pagina!"}
@@ -67,7 +69,6 @@ def list():
 
 @app_pokemon.get("/pokemons/{pokemon_id}")
 def show(pokemon_id: int):
-    from get_pokemon_id import obtener_pokemon
     pokemon_a_mostrar=obtener_pokemon(pokemon_id)
     if pokemon_a_mostrar is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
@@ -82,7 +83,6 @@ def obtener_pokemons_por_movimiento(id_move:int):
 
 @app_pokemon.get("/pokemons/{id_pokemon}/moves")
 def mostrar_movimientos(id_pokemon: int):
-    from get_pokemon_id import obtener_pokemon
     moves_por_pokemon=obtener_pokemon(id_pokemon)
     if moves_por_pokemon is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
@@ -101,6 +101,7 @@ def eliminar_pokemon_por_id(pokemon_id: int):
             return{"mensaje":f"Pokemon de ID {pokemon_id} eliminado"}
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
+#ENDPOINTS MOVES
 @app_pokemon.get("/moves")
 def mostrar_movimientos():
     return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
@@ -112,6 +113,7 @@ def mostrar_movimiento(id_movimiento:int):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
 
+#ENDPOINTS TEAMS
 @app_pokemon.get("/teams")
 def mostrar_equipos():
     return obtener_equipos('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
