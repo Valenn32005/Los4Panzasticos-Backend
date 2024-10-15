@@ -1,7 +1,7 @@
 from functions import obtener_lineas 
 
-pokemon_moves_csv=obtener_lineas('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv')
-pokemon_csv=obtener_lineas('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv')
+pokemon_moves_csv=obtener_lineas('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv')
+pokemon_csv=obtener_lineas('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
 
 def obtener_id_pokemons(id_move,pokemon_moves_csv):
     id_pokemons=[]
