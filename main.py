@@ -131,6 +131,14 @@ def mostrar_movimiento(id_movimiento:int):
 def mostrar_equipos():
     return obtener_equipos('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
 
+@app_pokemon.get("/teams/{equipo_id}")
+def mostrar_equipo(equipo_id: int):
+    from get_teams_id import obtener_equipo
+    equipo = obtener_equipo(equipo_id)
+    if equipo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
+    return equipo
+
 @app_pokemon.post("/teams/",status_code=status.HTTP_201_CREATED)
 def create_team(equipo_a_crear: equipocreate) -> equipo:
     if validar_equipo(equipo_a_crear) is False:
