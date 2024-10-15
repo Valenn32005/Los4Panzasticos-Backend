@@ -1,8 +1,8 @@
 
 #Debe devolver todas las naturalezas que hay, asi como sus efectos.
-nature_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/natures.csv"
-nature_names_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/nature_names.csv"
-stats_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/stats.csv"
+nature_csv="/home/usuario/tp2/tp2_parte1/archivos_csv/natures.csv"
+nature_names_csv="/home/usuario/tp2/tp2_parte1/archivos_csv/nature_names.csv"
+stats_csv="/home/usuario/tp2/tp2_parte1/archivos_csv/stats.csv"
 from functions import obtener_lineas 
 def obtener_nature():
 
