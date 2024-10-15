@@ -1,6 +1,6 @@
 
 from fastapi import HTTPException, status
-from getpokemons import obtener_lineas
+from functions import obtener_lineas
 
     
 def obtener_id_pokemons(id_move,pokemon_moves_csv):
