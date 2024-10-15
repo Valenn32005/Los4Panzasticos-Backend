@@ -51,7 +51,7 @@ lista_equipos: list[equipo] = [
 def obtener_stats (id_base):
     lista_stats : list[str] = []
     from get_pokemon_id import obtener_nombre_stats
-    lista_stats_pokemon = obtener_lineas("/home/juan/Escritorio/Intro/TP2/archivos/pokemon_stats.csv")
+    lista_stats_pokemon = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv")
     local_language_id = 7
     for stat in lista_stats_pokemon:
         if (int(stat[0]) == id_base):
