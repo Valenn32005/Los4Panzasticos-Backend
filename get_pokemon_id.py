@@ -1,7 +1,6 @@
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 from pydantic import BaseModel 
 from functions import obtener_lineas
-from main import lista_pokemons
 from get_moves_id import obtener_movimientos
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 class pokemons(BaseModel):
@@ -147,6 +146,7 @@ def obtener_movs_tm(lista_movimientos,lista_pokemon_moves):
     return lista_movs
 
 def obtener_move_lvl_por_pokemon(id_pokemon):
+    from main import lista_pokemons
     lineas_moves=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv")
     lineas_moves_filtradas= []
     for pokemon in lista_pokemons:
@@ -159,6 +159,7 @@ def obtener_move_lvl_por_pokemon(id_pokemon):
     return None
 
 def obtener_move_egg_por_pokemon(id_pokemon):
+    from main import lista_pokemons
     lineas_moves=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv")
     lineas_moves_filtradas= []
     for pokemon in lista_pokemons:
@@ -174,6 +175,7 @@ def obtener_move_egg_por_pokemon(id_pokemon):
     return None
 
 def obtener_move_tm_por_pokemon(id_pokemon):
+    from main import lista_pokemons
     lineas_moves=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv")
     lineas_moves_filtradas= []
     for pokemon in lista_pokemons:
@@ -186,6 +188,7 @@ def obtener_move_tm_por_pokemon(id_pokemon):
     return None
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def obtener_pokemon(id):
+    from main import lista_pokemons
     local_language_id = 7
     pokemon_a_mostrar = None
 
