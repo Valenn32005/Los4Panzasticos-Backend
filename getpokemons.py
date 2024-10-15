@@ -1,5 +1,6 @@
 import csv
 from pydantic import BaseModel
+from functions import obtener_lineas
 
 class pokemons(BaseModel):
     id: int
@@ -17,13 +18,6 @@ class movimientos(BaseModel):
     generacion: str
     categoria: str
     efecto: str
-
-def obtener_lineas(nombre_archivo):
-    with open(nombre_archivo, mode='r', newline='', encoding='utf-8') as nombres_pokemon:
-        lector = csv.reader(nombres_pokemon)
-        lineas = list(lector)
-        lineas.pop(0)
-    return lineas
 
 def clases_pokemons(id,pokemon_types_csv,type_names_csv):
     lineas_tipos=obtener_lineas(pokemon_types_csv)
