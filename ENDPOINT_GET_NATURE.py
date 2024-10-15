@@ -3,7 +3,7 @@
 nature_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/natures.csv"
 nature_names_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/nature_names.csv"
 stats_csv="/mnt/c/VSC/TB022/tp2/LosCuatroPanzasticos/stats.csv"
-from getpokemons import obtener_lineas 
+from functions import obtener_lineas 
 def obtener_nature():
 
     lineas_naturaleza=obtener_lineas(nature_csv)
