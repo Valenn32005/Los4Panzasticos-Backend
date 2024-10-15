@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 from pydantic import BaseModel 
-from getpokemons import obtener_lineas
+from functions import obtener_lineas
 from main import lista_pokemons
 from get_moves_id import obtener_movimientos
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
