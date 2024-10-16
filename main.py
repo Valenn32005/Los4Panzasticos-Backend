@@ -116,7 +116,7 @@ def eliminar_pokemon_por_id(pokemon_id: int):
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
 #ENDPOINTS MOVES
-@app_pokemon.get("/moves")
+@app_pokemon.get("/moves/")
 def mostrar_movimientos():
     return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
 
