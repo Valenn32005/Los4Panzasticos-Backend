@@ -103,8 +103,8 @@ def validar_moves(equipo,lista_moves):
 
 def validar_equipo(equipo: equipocreate):
     from functions import obtener_lineas
-    pokemon_csv = obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv")
-    moves_csv = obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv")
+    pokemon_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv")
+    moves_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv")
     generacion_valida = obtener_pokemons_generacion(equipo.generacion,pokemon_csv)
     
     if not validar_generacion(equipo.generacion):

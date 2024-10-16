@@ -68,7 +68,7 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
-lista_pokemons= obtener_pokemons('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv')
+lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
 lista_equipos: list[equipo] = []
 
@@ -118,11 +118,11 @@ def eliminar_pokemon_por_id(pokemon_id: int):
 #ENDPOINTS MOVES
 @app_pokemon.get("/moves")
 def mostrar_movimientos():
-    return obtener_movimientos('/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
 
 @app_pokemon.get("/moves/{id_movimiento}")
 def mostrar_movimiento(id_movimiento:int):
-    movimiento = obtener_movimiento(id_movimiento, '/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    movimiento = obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
     if movimiento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
