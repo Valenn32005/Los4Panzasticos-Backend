@@ -97,10 +97,11 @@ def completar_pokemones(lista_pokemones_equipo):
 
 
 def obtener_equipo(id_equipo):
-    equipo_pedido = None
+    from main import lista_equipos
     for linea in lista_equipos:
         if (linea.id_equipo == id_equipo):
             equipo_pedido = linea
             equipo_pedido.pokemones = completar_pokemones(linea.pokemones)
-    return equipo_pedido
+            return equipo_pedido
+    return None
 
