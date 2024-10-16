@@ -4,9 +4,10 @@ from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 from get_teams import obtener_equipos
+from get_teams_id import obtener_equipo
 from ENDPOINT_GET_NATURE import obtener_nature
 from get_pokemon_id import obtener_pokemon
-from post_update_teams import validar_equipo
+from post_update_teams import validar_equipo,finalizar_creacion
 
 class pokemons(BaseModel):
     id: int
@@ -67,7 +68,7 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
-lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
+lista_pokemons= obtener_pokemons('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
 lista_equipos: list[equipo] = []
 
@@ -115,13 +116,13 @@ def eliminar_pokemon_por_id(pokemon_id: int):
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
 #ENDPOINTS MOVES
-@app_pokemon.get("/moves/")
+@app_pokemon.get("/moves")
 def mostrar_movimientos():
-    return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    return obtener_movimientos('/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
 
 @app_pokemon.get("/moves/{id_movimiento}")
 def mostrar_movimiento(id_movimiento:int):
-    movimiento = obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    movimiento = obtener_movimiento(id_movimiento, '/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
     if movimiento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
@@ -129,11 +130,11 @@ def mostrar_movimiento(id_movimiento:int):
 #ENDPOINTS TEAMS
 @app_pokemon.get("/teams/")
 def mostrar_equipos():
+    global lista_equipos
     return obtener_equipos(lista_equipos)
 
 @app_pokemon.get("/teams/{equipo_id}")
 def mostrar_equipo(equipo_id: int):
-    from get_teams_id import obtener_equipo
     equipo = obtener_equipo(equipo_id)
     if equipo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
@@ -143,26 +144,16 @@ def mostrar_equipo(equipo_id: int):
 def create_team(equipo_a_crear: equipocreate) -> equipo:
     if validar_equipo(equipo_a_crear) is False:
         raise HTTPException(status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Equipo a crear no valido, posible fallo en EVs o lógica que no se alinea con lo ingresado en la generación.")
-    pokemones_a_crear = [pokemon_equipo(**pokemon.dict()) for pokemon in equipo_a_crear.pokemones]
-    
-    Equipo = equipo(
-        id_equipo=len(lista_equipos),
-        nombre=equipo_a_crear.nombre,
-        generacion=equipo_a_crear.generacion,
-        pokemones=pokemones_a_crear
-    )
-    contador_id_equipo=0
-    for pokemon in Equipo.pokemones:
-        pokemon.id_pokemon_equipo = contador_id_equipo
-        contador_id_equipo +=1
-    lista_equipos.append(Equipo)
-    return Equipo
+    equipo_finalizado=finalizar_creacion(equipo_a_crear)
+    lista_equipos.append(equipo_finalizado)
+    return equipo_finalizado
 
 @app_pokemon.put("/teams/{id_equipo}")
-def actualizar_equipo(id_equipo: int, equipo_a_actualizar:pokemon_equipo_create):
+def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
     for i,a in enumerate(lista_equipos):
-        if a.padron== id_equipo and validar_equipo(equipo_a_actualizar):
-            lista_equipos[i] = equipo_a_actualizar
+        if a.id_equipo== id_equipo and validar_equipo(equipo_a_actualizar):
+            equipo_finalizado=finalizar_creacion(equipo_a_actualizar)
+            lista_equipos[i] = equipo_finalizado
             return equipo_a_actualizar
         else:
             raise HTTPException(
