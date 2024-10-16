@@ -4,6 +4,7 @@ from getpokemons import obtener_pokemons
 from get_moves_id import obtener_movimiento, obtener_movimientos
 from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
 from get_teams import obtener_equipos
+from get_teams_id import obtener_equipo
 from ENDPOINT_GET_NATURE import obtener_nature
 from get_pokemon_id import obtener_pokemon
 from post_update_teams import validar_equipo
@@ -133,7 +134,6 @@ def mostrar_equipos():
 
 @app_pokemon.get("/teams/{equipo_id}")
 def mostrar_equipo(equipo_id: int):
-    from get_teams_id import obtener_equipo
     equipo = obtener_equipo(equipo_id)
     if equipo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
