@@ -115,7 +115,7 @@ def eliminar_pokemon_por_id(pokemon_id: int):
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
 #ENDPOINTS MOVES
-@app_pokemon.get("/moves")
+@app_pokemon.get("/moves/")
 def mostrar_movimientos():
     return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
 
@@ -127,9 +127,17 @@ def mostrar_movimiento(id_movimiento:int):
     return movimiento
 
 #ENDPOINTS TEAMS
-@app_pokemon.get("/teams")
+@app_pokemon.get("/teams/")
 def mostrar_equipos():
-    return obtener_equipos('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
+    return obtener_equipos(lista_equipos)
+
+@app_pokemon.get("/teams/{equipo_id}")
+def mostrar_equipo(equipo_id: int):
+    from get_teams_id import obtener_equipo
+    equipo = obtener_equipo(equipo_id)
+    if equipo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
+    return equipo
 
 @app_pokemon.post("/teams/",status_code=status.HTTP_201_CREATED)
 def create_team(equipo_a_crear: equipocreate) -> equipo:
@@ -173,6 +181,6 @@ def eliminar_equipos_por_id(equipo_id: int):
             return f"Equipo con ID: {equipo.id_equipo} eliminado"
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo.id_equipo} no existente")
 
-@app_pokemon.get("/natures")
+@app_pokemon.get("/natures/")
 def obtener_naturalezas():
     return obtener_nature()
