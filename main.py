@@ -27,12 +27,14 @@ class movimientos(BaseModel):
     efecto: str
 
 class pokemon_equipo(BaseModel):
-    id_pokemon_equipo: int | None = None
+    id_pokemon_equipo: int
     id_pokemon_base: int
     ids_movimientos: list[int]
+    ids_habilidades: list[int] | None
     EV: dict['str', 'int']
     estadisticas : list[str] | None = None
     naturaleza: int
+
 
 class equipo(BaseModel):
     id_equipo: int
@@ -71,6 +73,7 @@ app_pokemon = FastAPI()
 lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
 lista_equipos: list[equipo] = []
+
 
 #ENDPOINTS POKEMONS
 @app_pokemon.get("/")
@@ -135,7 +138,7 @@ def mostrar_equipos():
 
 @app_pokemon.get("/teams/{equipo_id}")
 def mostrar_equipo(equipo_id: int):
-    equipo = obtener_equipo(equipo_id)
+    equipo = obtener_equipo(equipo_id, '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv')
     if equipo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
     return equipo
@@ -157,7 +160,7 @@ def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
             return equipo_a_actualizar
         else:
             raise HTTPException(
-                status_code=status.HTTP_406_NOT_ACCEPTABLE, detai='Actualizaciones no validas, posible fallo en EVs o logica que no se alinea a lo ingresado en la generacion'
+                status_code=status.HTTP_406_NOT_ACCEPTABLE, detail='Actualizaciones no validas, posible fallo en EVs o logica que no se alinea a lo ingresado en la generacion'
             )
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND, detail='Equipo no encontrado'
