@@ -1,7 +1,5 @@
 import csv
 from pydantic import BaseModel
-from getpokemons import obtener_lineas
-
 
 class pokemon_equipo(BaseModel):
     id_pokemon_equipo: int

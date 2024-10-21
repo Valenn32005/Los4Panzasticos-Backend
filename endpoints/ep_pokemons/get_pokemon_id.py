@@ -1,7 +1,7 @@
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 from pydantic import BaseModel 
 from functions import obtener_lineas
-from get_moves_id import obtener_movimientos
+from endpoints.ep_moves.get_moves_id import obtener_movimientos
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 class pokemons(BaseModel):
     id: int

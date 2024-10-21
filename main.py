@@ -1,13 +1,13 @@
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
-from getpokemons import obtener_pokemons
-from get_moves_id import obtener_movimiento, obtener_movimientos
-from Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
-from get_teams import obtener_equipos
-from get_teams_id import obtener_equipo
-from ENDPOINT_GET_NATURE import obtener_nature
-from get_pokemon_id import obtener_pokemon
-from post_update_teams import validar_equipo,finalizar_creacion
+from endpoints.ep_pokemons.getpokemons import obtener_pokemons
+from endpoints.ep_moves.get_moves_id import obtener_movimiento, obtener_movimientos
+from endpoints.ep_moves.Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
+from endpoints.ep_teams.get_teams import obtener_equipos
+from endpoints.ep_teams.get_teams_id import obtener_equipo
+from endpoints.ep_pokemons.ENDPOINT_GET_NATURE import obtener_nature
+from endpoints.ep_pokemons.get_pokemon_id import obtener_pokemon
+from endpoints.ep_teams.post_update_teams import validar_equipo,finalizar_creacion
 
 class pokemons(BaseModel):
     id: int

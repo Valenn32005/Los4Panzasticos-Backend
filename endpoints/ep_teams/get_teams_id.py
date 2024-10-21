@@ -1,6 +1,6 @@
 import csv
 from pydantic import BaseModel
-from getpokemons import obtener_lineas
+from functions import obtener_lineas
     
 class pokemon_equipo(BaseModel):
     id_pokemon_equipo: int
@@ -21,7 +21,7 @@ lista_equipos: list[equipo] = []
 
 def obtener_stats (id_base, pokemon_stats_csv):
     lista_stats : list[str] = []
-    from get_pokemon_id import obtener_nombre_stats
+    from endpoints.ep_pokemons.get_pokemon_id import obtener_nombre_stats
     lista_stats_pokemon = obtener_lineas(pokemon_stats_csv)
     local_language_id = 7
     for stat in lista_stats_pokemon:
