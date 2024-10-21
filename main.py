@@ -169,7 +169,7 @@ def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
 @app_pokemon.delete("/teams/{equipo_id}")
 def eliminar_equipos_por_id(equipo_id: int):
     global lista_equipos
-    for equipo.id_equipo in lista_equipos:
+    for equipo in lista_equipos:
         if equipo.id_equipo == equipo_id:
             lista_equipos.remove(equipo)
             return f"Equipo con ID: {equipo.id_equipo} eliminado"
