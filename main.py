@@ -202,7 +202,7 @@ def eliminar_equipos_por_id(equipo_id: int):
         if equipo.id_equipo == equipo_id:
             lista_equipos.remove(equipo)
             return f"Equipo con ID: {equipo.id_equipo} eliminado"
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo.id_equipo} no existente")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo_id} no existente")
 
 @app_pokemon.get("/natures/")
 def obtener_naturalezas():
