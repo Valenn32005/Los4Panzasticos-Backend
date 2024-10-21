@@ -127,14 +127,19 @@ def validar_y_corregir_evs(equipo):
 
 def finalizar_creacion(equipo_a_crear):
     from main import lista_equipos
-    pokemones_a_crear = [pokemon_equipo(**pokemon.model_dump()) for pokemon in equipo_a_crear.pokemones]
-    
+    pokemones_a_crear = []
+    for pokemon in equipo_a_crear.pokemones:
+        pokemon = pokemon.model_dump()
+        pokemon["ids_habilidades"] = None
+        pokemones_a_crear.append(pokemon)
+    pokemones_aptos = [pokemon_equipo(**pokemon) for pokemon in pokemones_a_crear]
     Equipo = equipo(
         id_equipo=len(lista_equipos),
         nombre=equipo_a_crear.nombre,
         generacion=equipo_a_crear.generacion,
-        pokemones=pokemones_a_crear
+        pokemones=pokemones_aptos
     )
+
     equipo_finalizado=validar_y_corregir_evs(Equipo)
     contador_id_equipo=0
     for pokemon in equipo_finalizado.pokemones:
