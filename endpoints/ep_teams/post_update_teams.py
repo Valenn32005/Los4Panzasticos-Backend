@@ -7,6 +7,7 @@ class pokemon_equipo(BaseModel):
     id_pokemon_equipo: int | None = None
     id_pokemon_base: int
     ids_movimientos: list[int]
+    ids_habilidades: list[int] | None
     EV: dict['str', 'int']
     estadisticas : list[str] | None = None
     naturaleza: int
