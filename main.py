@@ -56,8 +56,8 @@ class equipocreate(BaseModel):
 class info_pokemon(BaseModel):
     id: int
     nombre: str
-    altura: int
-    peso: int
+    altura: float
+    peso: float
     clase: list[str]
     habilidades: list[str]    
     egg_group: list[str]
@@ -70,38 +70,9 @@ class info_pokemon(BaseModel):
     
 app_pokemon = FastAPI()
 
-lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
+lista_pokemons= obtener_pokemons('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv')
 
-lista_pokemones_equipo: list[pokemon_equipo] = [
-    pokemon_equipo(id_pokemon_equipo = 1, id_pokemon_base = 25, ids_movimientos = [23,64], ids_habilidades = None, EV = {"hp": 100,
-    "attack": 120,
-    "defense": 80,
-    "special-attack": 60,
-    "special-defense": 50,
-    "speed": 40}, estadisticas = None, naturaleza = 2),
-
-    pokemon_equipo(id_pokemon_equipo = 2, id_pokemon_base = 1, ids_movimientos = [43], ids_habilidades = None, EV = {"hp": 90,
-    "attack": 110,
-    "defense": 70,
-    "special-attack": 85,
-    "special-defense": 40,
-    "speed": 60}, estadisticas = None, naturaleza = 3),
-
-    pokemon_equipo(id_pokemon_equipo = 3, id_pokemon_base = 10, ids_movimientos = [23, 1, 2], ids_habilidades = None, EV = {"hp": 130,
-    "attack": 100,
-    "defense": 90,
-    "special-attack": 50,
-    "special-defense": 40,
-    "speed": 60}, estadisticas = None, naturaleza = 5)
-]
-
-
-lista_equipos: list[equipo] = [
-    equipo(id_equipo=1, nombre='equipo 1', generacion = 1, pokemones = [lista_pokemones_equipo[0], lista_pokemones_equipo[1], lista_pokemones_equipo[2]]),
-    equipo(id_equipo=2, nombre='equipo 2', generacion = 2, pokemones = [lista_pokemones_equipo[2]]),
-    equipo(id_equipo=3, nombre='equipo 3', generacion = 3, pokemones = [lista_pokemones_equipo[1]]),
-    equipo(id_equipo=4, nombre='equipo 4', generacion = 4, pokemones = [lista_pokemones_equipo[0], lista_pokemones_equipo[2]]),
-]
+lista_equipos: list[equipo] = []
 
 
 #ENDPOINTS POKEMONS
@@ -118,7 +89,7 @@ def show(pokemon_id: int):
     pokemon_a_mostrar=obtener_pokemon(pokemon_id)
     if pokemon_a_mostrar is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
-    return pokemon_a_mostrar.dict(exclude={"movimientos_lvlup","movimientos_huevo","movimientos_maquina"})
+    return pokemon_a_mostrar.model_dump(exclude={"movimientos_lvlup","movimientos_huevo","movimientos_maquina"})
 
 @app_pokemon.get("/pokemons/moves/{id_move}")
 def obtener_pokemons_por_movimiento(id_move:int):
@@ -150,11 +121,11 @@ def eliminar_pokemon_por_id(pokemon_id: int):
 #ENDPOINTS MOVES
 @app_pokemon.get("/moves/")
 def mostrar_movimientos():
-    return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    return obtener_movimientos('/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
 
 @app_pokemon.get("/moves/{id_movimiento}")
 def mostrar_movimiento(id_movimiento:int):
-    movimiento = obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+    movimiento = obtener_movimiento(id_movimiento, '/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
     if movimiento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
     return movimiento
@@ -167,7 +138,7 @@ def mostrar_equipos():
 
 @app_pokemon.get("/teams/{equipo_id}")
 def mostrar_equipo(equipo_id: int):
-    equipo = obtener_equipo(equipo_id, '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv')
+    equipo = obtener_equipo(equipo_id, '/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv', '/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv')
     if equipo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
     return equipo
