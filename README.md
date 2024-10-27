@@ -27,7 +27,7 @@ Somos un grupo de estudiantes para Ingenieria en Informatica en la UBA.
 				sudo apt update
 				sudo apt install nombre_del_paquete
 4. para correr la app se deberá usar "fastapi run main.py"
-5. para correr los test en la carpeta "tests" se debera usar "coverage run -m pytest tests/-vv"
+5. para correr los test en la carpeta "tests" se debera usar "coverage run -m pytest tests/ -vv"
 
 - Cualidades a tener en cuenta:
 
