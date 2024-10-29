@@ -19,7 +19,7 @@ class info_pokemon(BaseModel):
     egg_group: list[str] | None = None  
     estadisticas:list[int] | None = None  
     imagen: str
-    debilidades: list[str] | None = None  
+    debilidades: list[int] | None = None  
     movimientos_lvlup: list[str] | None = None
     movimientos_huevo: list[str] | None = None
     movimientos_maquina: list[str] | None = None 
@@ -186,6 +186,17 @@ def obtener_move_tm_por_pokemon(id_pokemon):
             movimientos_tm=obtener_movs_tm(lista_movs_formatolista,lineas_moves_filtradas)
             return movimientos_tm
     return None
+
+def obtener_debilidades(pokemon_id):
+    tipos=[]
+    debilidades=[]
+    for linea in lista_pokemon_tipo:
+        if int(linea[0]) == int(pokemon_id):
+            tipos.append(linea[1])
+    for linea in lista_efficacy:
+        if linea[1] in tipos and int(linea[2]) > 100:
+            debilidades.append(int(linea[0]))
+    return debilidades
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def obtener_pokemon(id):
     from main import lista_pokemons
@@ -240,7 +251,9 @@ def obtener_pokemon(id):
                 total_stats += base_stat  
     lista_stats.append(f"Total Stats: {total_stats}")
     pokemon_a_mostrar.estadisticas = lista_stats
-    
+
+    debilidades_a_agregar=obtener_debilidades(id)
+    pokemon_a_mostrar.debilidades=debilidades_a_agregar
     grupos_huevo = obtener_grupo_huevo(id, local_language_id)
     pokemon_a_mostrar.egg_group = grupos_huevo
     moves_lvl_pokemon= obtener_move_lvl_por_pokemon(id)
@@ -250,3 +263,4 @@ def obtener_pokemon(id):
     pokemon_a_mostrar.movimientos_huevo=moves_egg_pokemon
     pokemon_a_mostrar.movimientos_maquina=moves_tm_pokemon
     return pokemon_a_mostrar
+
