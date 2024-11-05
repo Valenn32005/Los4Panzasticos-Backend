@@ -1,7 +1,7 @@
 """crear tabla naturalezas
 
 Revision ID: 4b58cb14615b
-Revises: 
+Revises: b79b06da0965
 Create Date: 2024-11-05 00:08:33.278468
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '4b58cb14615b'
-down_revision: Union[str, None] = None
+down_revision: Union[str, None] = 'b79b06da0965'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
