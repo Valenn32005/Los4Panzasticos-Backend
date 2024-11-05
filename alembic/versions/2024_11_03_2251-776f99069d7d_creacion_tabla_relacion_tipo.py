@@ -1,4 +1,4 @@
-"""Creacion tabla relacion-tipo
+"""Creacion tabla relacion_tipo
 
 Revision ID: 776f99069d7d
 Revises: 1ace2e503bd8
@@ -28,4 +28,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table('relacion-tipo')
+    op.drop_table('relacion_tipo')
