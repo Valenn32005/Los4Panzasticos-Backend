@@ -1,4 +1,4 @@
-"""Crear relacion 1 1 entre clases y relacion-tipo
+"""Crear relacion 1 1 entre clases y relacion_tipo
 
 Revision ID: 6ce864023ee4
 Revises: 0e0c75f4c123

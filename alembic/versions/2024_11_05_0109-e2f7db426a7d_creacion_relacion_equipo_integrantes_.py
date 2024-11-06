@@ -18,11 +18,9 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
-    with op.batch_alter_table('equipo') as batch_op:
-        batch_op.add_column(sa.Column('id_equipo', sa.Integer, nullable=False))
-        batch_op.create_foreign_key('fk_equipo_integrantes_equipo', 'equipo_integrantes', ['id_equipo'], ['id_equipo'])
+    with op.batch_alter_table('equipo_integrantes') as batch_op:
+        batch_op.create_foreign_key('fk_equipo_equipo_integrantes', 'equipo', ['id_equipo'], ['id_equipo'])
 
 def downgrade() -> None:
-    with op.batch_alter_table('equipo') as batch_op:
-        batch_op.drop_constraint('fk_equipo_integrantes_equipo', type_='foreignkey')
-        batch_op.drop_column('id_equipo')
+    with op.batch_alter_table('equipo_integrantes') as batch_op:
+        batch_op.drop_constraint('fk_equipo_equipo_integrantes', type_='foreignkey')
