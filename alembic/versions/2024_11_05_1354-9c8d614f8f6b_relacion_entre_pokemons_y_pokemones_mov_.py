@@ -19,10 +19,12 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table('pokemones') as batch_op:
-        batch_op.create_foreign_key('fk_pokemones_move_maquina', 'pokemones_mov_maquina', ['id_pokemon'], ['id_pokemon'])
+    with op.batch_alter_table('pokemones_mov_maquina') as batch_op:
+        batch_op.create_foreign_key('fk_pokemones_movs_maquina', 'pokemones', ['id_pokemon'], ['id_pokemon'])
+        batch_op.create_foreign_key('fk_movimientos_maquina_pok', 'movimientos', ['id_movimiento'], ['id_movimiento'])
 
 
 def downgrade() -> None:
     with op.batch_alter_table('pokemones') as batch_op:
-        batch_op.drop_constraint('fk_pokemones_move_maquina', type_ = 'foreignkey')
+        batch_op.drop_constraint('fk_pokemones_movs_maquina', type= 'foreignkey')
+        batch_op.drop_constraint('fk_movimientos_maquina_pok', type= 'foreignkey')

@@ -25,8 +25,8 @@ def upgrade() -> None:
         sa.Column('hp', sa.Integer, nullable=False),
         sa.Column('attack', sa.Integer, nullable=False),
         sa.Column('defense', sa.Integer, nullable=False),
-        sa.Column('special-attack', sa.Integer, nullable=False),
-        sa.Column('special-defense', sa.Integer, nullable=False),
+        sa.Column('special_attack', sa.Integer, nullable=False),
+        sa.Column('special_defense', sa.Integer, nullable=False),
         sa.Column('speed', sa.Integer, nullable=False),
     )
 

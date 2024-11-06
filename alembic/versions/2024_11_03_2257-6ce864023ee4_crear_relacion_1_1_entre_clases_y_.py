@@ -1,4 +1,4 @@
-"""Crear relacion 1 1 entre clases y relacion-tipo
+"""Crear relacion 1 1 entre clases y relacion_tipo
 
 Revision ID: 6ce864023ee4
 Revises: 0e0c75f4c123
@@ -19,12 +19,10 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table('clases') as batch_op:
-        batch_op.add_column(sa.Column('id_relacion', sa.Integer)),
-        batch_op.create_foreign_key('fk_clases_id_relacion', 'relacion-tipo', ['id_relacion'], ['id_relacion'])
+    with op.batch_alter_table('relacion_tipo') as batch_op:
+        batch_op.create_foreign_key('fk_relacion_id_clase', 'clases', ['id_relacion'], ['id_clase'])
 
 
 def downgrade() -> None:
-    with op.batch_alter_table('clases') as batch_op:
-        batch_op.drop_constraint('fk_clases_id_relacion', type_= 'foreignkey')
-        batch_op.drop_column('id_relacion')
+    with op.batch_alter_table('relacion_tipo') as batch_op:
+        batch_op.drop_constraint('fk_relacion_id_clase', type_= 'foreignkey')

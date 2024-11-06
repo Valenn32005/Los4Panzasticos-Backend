@@ -21,9 +21,9 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
    op.create_table(
        'pokemones_mov_maquina',
-       sa.Column('id_pokemon', sa.Integer,autoincrement=True, primary_key=True),
-       sa.Column('id_movimiento', sa.Text, nullable=False),
-   )     
+       sa.Column('id_pokemon', sa.Integer, primary_key=True, nullable=False),
+       sa.Column('id_movimiento', sa.Integer, primary_key=True, nullable=False),
+   )    
     
 def downgrade() -> None:
     op.drop_table('pokemon_mov_maquina')

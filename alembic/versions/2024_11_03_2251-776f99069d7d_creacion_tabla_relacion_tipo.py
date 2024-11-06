@@ -1,4 +1,4 @@
-"""Creacion tabla relacion-tipo
+"""Creacion tabla relacion_tipo
 
 Revision ID: 776f99069d7d
 Revises: 1ace2e503bd8
@@ -20,7 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     op.create_table(
-        'relacion-tipo',
+        'relacion_tipo',
         sa.Column('id_relacion', sa.Integer, primary_key=True, autoincrement=True, nullable=False),
         sa.Column('debilidad', sa.Float, nullable=False),
         sa.Column('fortaleza', sa.Float, nullable=False)
@@ -28,4 +28,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table('relacion-tipo')
+    op.drop_table('relacion_tipo')

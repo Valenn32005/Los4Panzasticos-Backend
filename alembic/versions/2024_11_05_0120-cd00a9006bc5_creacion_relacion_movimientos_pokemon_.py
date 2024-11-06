@@ -19,7 +19,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     with op.batch_alter_table('pokemon_equipo') as batch_op:
-        batch_op.add_column(sa.Column('id_movimiento_1', sa.Integer, nullable=True))
+        batch_op.add_column(sa.Column('id_movimiento_1', sa.Integer))
         batch_op.add_column(sa.Column('id_movimiento_2', sa.Integer, nullable=True))
         batch_op.add_column(sa.Column('id_movimiento_3', sa.Integer, nullable=True))
         batch_op.add_column(sa.Column('id_movimiento_4', sa.Integer, nullable=True))
