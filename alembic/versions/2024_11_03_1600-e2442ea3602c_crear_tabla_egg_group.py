@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         'egg_group',
-        sa.Column('id_egg', sa.Integer, primary_key=True, autoincrement=True, nullable=False),
+        sa.Column('id_egg', sa.Integer, primary_key=True, nullable=False),
         sa.Column('nombre', sa.Text, nullable=False)
     )
 
