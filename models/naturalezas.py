@@ -6,5 +6,3 @@ class naturaleza_base(SQLModel):
 class naturalezas(naturaleza_base, table=True):
     id_naturalezas: int = Field(primary_key=True)
 
-class naturalezas_public(naturaleza_base):
-    id_naturalezas: int = Field(primary_key=True)
