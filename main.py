@@ -1,79 +1,25 @@
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
-from endpoints.ep_pokemons.getpokemons import obtener_pokemons
-from endpoints.ep_pokemons.ENDPOINT_GET_NATURE import obtener_nature
-from endpoints.ep_pokemons.get_pokemon_id import obtener_pokemon
-from endpoints.ep_moves.get_moves_id import obtener_movimiento, obtener_movimientos
-from endpoints.ep_moves.Endpoint_get_moves_id_po import obtener_nombres_por_movimiento
-from endpoints.ep_teams.get_teams import obtener_equipos
-from endpoints.ep_teams.get_teams_id import obtener_equipo
+from fastapi import FastAPI, HTTPException, status, Depends
+from typing import Annotated, List
+from models.publics import pokemon_public, pokemon_public_relations, equipo_public, equipo_public_relations, movimiento_public, movimiento_public_relations, naturalezas_public
+from models.pokemons import pokemones
+from models.pokemon_equipo import pokemon_equipo
+from models.ev import ev
+from models.equipo import equipo, equipocreate
+from models.movimientos import movimientos
+from models.naturalezas import naturalezas
 from endpoints.ep_teams.post_update_teams import validar_equipo,finalizar_creacion
+from sqlmodel import create_engine, Session, select
 
-class pokemons(BaseModel):
-    id: int
-    nombre: str
-    imagen: str
-    clase: list[str]
+SQLITE_FILE_PATH = "db_generico.db"
 
-class movimientos(BaseModel):
-    id: int
-    nombre: str
-    tipo: str
-    potencia: int | None = None
-    precision: int | None = None
-    usos: int | None = None
-    generacion: str
-    categoria: str
-    efecto: str
+engine = create_engine(f"sqlite:///{SQLITE_FILE_PATH}")
 
-class pokemon_equipo(BaseModel):
-    id_pokemon_equipo: int
-    id_pokemon_base: int
-    ids_movimientos: list[int]
-    ids_habilidades: list[int] | None
-    EV: dict['str', 'int']
-    estadisticas : list[str] | None = None
-    naturaleza: int
+def get_db():
+    with Session(engine) as session:
+        yield session
+SessionDep = Annotated[Session, Depends(get_db)]
 
-
-class equipo(BaseModel):
-    id_equipo: int
-    nombre: str
-    generacion: int
-    pokemones: list[pokemon_equipo]
-
-class pokemon_equipo_create(BaseModel):
-    id_pokemon_base: int
-    ids_movimientos: list[int]
-    EV: dict['str', 'int']
-    naturaleza: int
-
-class equipocreate(BaseModel):
-    nombre: str
-    generacion: int
-    pokemones:list[pokemon_equipo_create] 
-
-class info_pokemon(BaseModel):
-    id: int
-    nombre: str
-    altura: float
-    peso: float
-    clase: list[str]
-    habilidades: list[str]    
-    egg_group: list[str]
-    estadisticas:list[int]
-    imagen: str
-    debilidades: list[int]
-    movimientos_lvlup: list[str] | None = None
-    movimientos_huevo: list[str] | None = None
-    movimientos_maquina: list[str] | None = None 
-    
 app_pokemon = FastAPI()
-
-lista_pokemons= obtener_pokemons('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv','/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
-
-lista_equipos: list[equipo] = []
-
 
 #ENDPOINTS POKEMONS
 @app_pokemon.get("/")
@@ -81,75 +27,107 @@ def root():
     return {"Bienvenido a mi pagina!"}
 
 @app_pokemon.get("/pokemons/")
-def list():
-    return lista_pokemons
+def list(session: SessionDep) -> list[pokemon_public]:
+    query = select(pokemones)
+    lista_pokemones = session.exec(query)
+    return lista_pokemones
 
 @app_pokemon.get("/pokemons/{pokemon_id}")
-def show(pokemon_id: int):
-    pokemon_a_mostrar=obtener_pokemon(pokemon_id)
+def show(pokemon_id: int, session: SessionDep) ->pokemon_public_relations:
+    pokemon_a_mostrar = session.exec(select(pokemones).where(pokemones.id_pokemon == pokemon_id)).first()
     if pokemon_a_mostrar is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
-    return pokemon_a_mostrar.model_dump(exclude={"movimientos_lvlup","movimientos_huevo","movimientos_maquina"})
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"Pokémon con ID {pokemon_id} no encontrado")
+    return pokemon_a_mostrar
 
 @app_pokemon.get("/pokemons/moves/{id_move}")
-def obtener_pokemons_por_movimiento(id_move:int):
-    nombres_por_move = obtener_nombres_por_movimiento(id_move)
+def obtener_pokemons_por_movimiento(session: SessionDep,id_move:int) -> List[movimiento_public_relations]:
+    nombres_por_move = session.exec(select(movimientos).where(movimientos.id_movimiento == id_move))
     if nombres_por_move is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"ID de movimiento no valida")
     return nombres_por_move
 
-@app_pokemon.get("/pokemons/{id_pokemon}/moves")
-def mostrar_movimientos(id_pokemon: int):
-    moves_por_pokemon=obtener_pokemon(id_pokemon)
-    if moves_por_pokemon is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Id ingresada no valida.')
-    info_moves= {"movimientos_lvlup":moves_por_pokemon.movimientos_lvlup,
-                 "movimientos_egg":moves_por_pokemon.movimientos_huevo,
-                 "movimientos_maquina": moves_por_pokemon.movimientos_maquina
-                }
-    return info_moves
-
 @app_pokemon.delete("/pokemons/{pokemon_id}")
-def eliminar_pokemon_por_id(pokemon_id: int):
-    global lista_pokemons
-    for pokemon in lista_pokemons:
-        if pokemon.id==pokemon_id:
-            lista_pokemons.remove(pokemon)
-            return{"mensaje":f"Pokemon de ID {pokemon_id} eliminado"}
+def eliminar_pokemon_por_id(session:SessionDep,pokemon_id: int) -> pokemon_public:
+    pokemon_buscado=session.exec(select(pokemones).where(pokemones.id_pokemon==pokemon_id)).first()
+    if pokemon_buscado:
+        session.delete(pokemon_buscado)
+        session.commit
+        return pokemon_buscado
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Pokemon de ID {pokemon_id} no existente")
 
 #ENDPOINTS MOVES
 @app_pokemon.get("/moves/")
-def mostrar_movimientos():
-    return obtener_movimientos('/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
+def mostrar_movimientos(session:SessionDep) -> List[movimiento_public]:
+    query = select(movimientos)
+    movimientos_a_mostrar = session.exec(query)
+    return movimientos_a_mostrar
 
-@app_pokemon.get("/moves/{id_movimiento}")
-def mostrar_movimiento(id_movimiento:int):
-    movimiento = obtener_movimiento(id_movimiento, '/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv')
-    if movimiento is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el movimiento')
-    return movimiento
+@app_pokemon.get("/moves/{movimiento_id}")
+def mostrar_movimiento(session:SessionDep,movimiento_id: int) -> movimiento_public:
+    movimiento_a_mostrar = session.exec(select(movimientos).where(movimientos.id_movimiento == movimiento_id)).first()
+    if not movimiento_a_mostrar:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'No existe el movimiento con ID{movimiento_id}')
+    return movimiento_a_mostrar
 
 #ENDPOINTS TEAMS
 @app_pokemon.get("/teams/")
-def mostrar_equipos():
-    global lista_equipos
-    return obtener_equipos(lista_equipos)
+def mostrar_equipos(session: SessionDep) -> List[equipo_public]:
+    query = select(equipo)
+    lista_equipos = session.exec(query)
+    return lista_equipos
 
 @app_pokemon.get("/teams/{equipo_id}")
-def mostrar_equipo(equipo_id: int):
-    equipo = obtener_equipo(equipo_id, '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv', '/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv')
-    if equipo is None:
+def mostrar_equipo(equipo_id: int, session:SessionDep) -> equipo_public_relations:
+    query= select(equipo).where(equipo.id_equipo==equipo_id)
+    equipo_a_mostrar = session.exec(query).first()
+    if equipo_a_mostrar is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No existe el equipo')
-    return equipo
+    return equipo_a_mostrar
 
-@app_pokemon.post("/teams/",status_code=status.HTTP_201_CREATED)
-def create_team(equipo_a_crear: equipocreate) -> equipo:
-    if validar_equipo(equipo_a_crear) is False:
-        raise HTTPException(status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Equipo a crear no valido, posible fallo en EVs o lógica que no se alinea con lo ingresado en la generación.")
-    equipo_finalizado=finalizar_creacion(equipo_a_crear)
-    lista_equipos.append(equipo_finalizado)
-    return equipo_finalizado
+@app_pokemon.post("/teams/", status_code=status.HTTP_201_CREATED)
+def create_team(session: SessionDep, equipo_a_crear: equipocreate):
+    # Validar el equipo antes de crearlo
+    ##if not validar_equipo(equipo_a_crear):
+    ##    raise HTTPException(
+    ##        status_code=status.HTTP_406_NOT_ACCEPTABLE, 
+    ##        detail="Equipo a crear no válido, posible fallo en EVs o lógica que no se alinea con lo ingresado en la generación."
+    ##    )
+    
+    equipo_validado = equipo(
+        nombre=equipo_a_crear.nombre,
+        generacion=equipo_a_crear.generacion
+    )
+    
+    for pokemon_data in equipo_a_crear.pokemones_a_crear:
+        ev_creada = ev(
+            hp=pokemon_data.evs.hp,
+            attack=pokemon_data.evs.attack,
+            defense=pokemon_data.evs.defense,
+            special_attack=pokemon_data.evs.special_attack,
+            special_defense=pokemon_data.evs.special_defense,
+            speed=pokemon_data.evs.speed
+        )
+        
+        session.add(ev_creada)
+        session.flush()
+        
+        pokemon_equipo_a_aniadir = pokemon_equipo(
+            id_pokemon_base=pokemon_data.id_pokemon_base,
+            id_movimiento_1=pokemon_data.id_movimiento_1,
+            id_movimiento_2=pokemon_data.id_movimiento_2,
+            id_movimiento_3=pokemon_data.id_movimiento_3,
+            id_movimiento_4=pokemon_data.id_movimiento_4,
+            id_ev=ev_creada.id_EV,
+            id_naturaleza=pokemon_data.id_naturaleza
+        )
+        equipo_validado.pokemons_equipo.append(pokemon_equipo_a_aniadir)
+        session.add(pokemon_equipo_a_aniadir)
+
+    session.add(equipo_validado)
+    session.commit()
+    session.refresh(equipo_validado)
+    
+    return equipo_validado
 
 @app_pokemon.put("/teams/{id_equipo}")
 def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
@@ -167,14 +145,16 @@ def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
     )
 
 @app_pokemon.delete("/teams/{equipo_id}")
-def eliminar_equipos_por_id(equipo_id: int):
-    global lista_equipos
-    for equipo in lista_equipos:
-        if equipo.id_equipo == equipo_id:
-            lista_equipos.remove(equipo)
-            return f"Equipo con ID: {equipo.id_equipo} eliminado"
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo_id} no existente")
+def eliminar_equipos_por_id(session:SessionDep,equipo_id: int) -> equipo_public:
+    equipo_buscado=session.exec(select(equipo).where(equipo.id_equipo==equipo_id)).first()
+    if not equipo:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo_id} no existente")
+    session.delete(equipo_buscado)
+    session.commit()
+    return equipo_buscado
 
 @app_pokemon.get("/natures/")
-def obtener_naturalezas():
-    return obtener_nature()
+def obtener_naturalezas(session:SessionDep) -> List[naturalezas_public]:
+    query=select(naturalezas)
+    naturalezas_a_mostrar=session.exec(query)
+    return naturalezas_a_mostrar

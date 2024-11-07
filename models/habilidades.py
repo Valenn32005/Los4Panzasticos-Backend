@@ -5,6 +5,3 @@ class habilidad_base(SQLModel):
 
 class habilidades(habilidad_base, table=True):
     id_habilidad: int = Field(primary_key=True)
-
-class habilidades_public(habilidad_base):
-    id_habilidad: int = Field(primary_key=True)

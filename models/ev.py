@@ -8,8 +8,8 @@ class ev_base(SQLModel):
     special_defense: int
     speed: int
 
-class ev(ev_base, table=True):
-    id_EV: int = Field(primary_key=True)
+class evcreate(ev_base):
+    pass
 
-class ev_public(ev_base):
+class ev(ev_base, table=True):
     id_EV: int = Field(primary_key=True)

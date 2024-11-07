@@ -5,8 +5,9 @@ from models.pokemones_mov_maquina import pokemones_mov_maquina
 from models.estadisticas import estadisticas
 from models.clase import clases
 from models.movimientos import movimientos
-from models.egg_group import egg_group
+from models.egg_group import egg_group 
 from models.habilidades import habilidades
+from models.relacion_tipo import relacion_tipo
 
 class pokemon_base(SQLModel):
     nombre: str
@@ -32,21 +33,6 @@ class pokemones(pokemon_base, table=True):
     clase_1: clases = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_clase_1"})
     clase_2: clases = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_clase_2"})    
     stats: estadisticas = Relationship()
-    mov_tipo_huevo : list[movimientos] = Relationship(link_model=pokemones_mov_huevo)
-    mov_tipo_lvlup: list[movimientos] = Relationship(link_model=pokemones_mov_lvlup)
-    mov_tipo_maquina: list[movimientos] = Relationship(link_model=pokemones_mov_maquina)
-
-class pokemon_public(pokemon_base):
-    id_pokemon: int = Field(primary_key=True)
-    clase_1: clases
-    clase_2: clases
-    egg_group_1: egg_group | None
-    egg_group_2: egg_group | None
-    stats: estadisticas | None
-    habilidad_1: habilidades | None
-    habilidad_2: habilidades | None
-
-class pokemon_public_relations(pokemon_public):
-    mov_tipo_huevo : list[movimientos] = []
-    mov_tipo_lvlup : list[movimientos] = []
-    mov_tipo_maquina : list[movimientos] = []
+    mov_tipo_huevo: list["movimientos"] = Relationship(back_populates="pokemones_por_egg", link_model=pokemones_mov_huevo)
+    mov_tipo_lvlup: list["movimientos"] = Relationship(back_populates="pokemones_por_lvlup", link_model=pokemones_mov_lvlup)
+    mov_tipo_maquina: list["movimientos"] = Relationship(back_populates="pokemones_por_maquina", link_model=pokemones_mov_maquina)
