@@ -20,7 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     with op.batch_alter_table('pokemones') as batch_op:
-        batch_op.add_column(sa.Column('id_estadisticas', sa.Integer))
+        batch_op.add_column(sa.Column('id_estadisticas', sa.Integer, autoincrement=True))
         batch_op.create_foreign_key('fk_pokemones_estadisticas', 'estadisticas', ['id_estadisticas'], ['id_stats'])
 
 def downgrade() -> None:
