@@ -21,8 +21,8 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         'relacion_tipo',
-        sa.Column('id_relacion', sa.Integer, primary_key=True, nullable=False),
-        sa.Column('id_clase_a_comparar', sa.Integer, primary_key=True, nullable=False),
+        sa.Column('id_relacion', sa.Integer, primary_key=True,autoincrement=False, nullable=False),
+        sa.Column('id_clase_a_comparar', sa.Integer, primary_key=True,autoincrement=False, nullable=False),
         sa.Column('damage_factor', sa.Integer, nullable=False)
     )
 

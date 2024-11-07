@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         'pokemones',
-        sa.Column('id_pokemon', sa.Integer, primary_key=True, nullable=False),
+        sa.Column('id_pokemon', sa.Integer, primary_key=True,autoincrement=False, nullable=False),
         sa.Column('nombre', sa.Text, nullable=False),
         sa.Column('altura', sa.Integer, nullable=False),
         sa.Column('peso', sa.Integer, nullable=False),
