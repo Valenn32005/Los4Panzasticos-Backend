@@ -20,7 +20,7 @@ class ev_public(ev_base):
     pass
 
 class clase_public(clase_base):
-    relacion_clases: list[relacion_tipo_public] = []
+    relaciones: list[relacion_tipo_public] = []
 
 class egg_group_public(egg_base):
     pass
@@ -34,16 +34,6 @@ class movimiento_public(movimiento_base):
 class naturalezas_public(naturaleza_base):
     id_naturalezas: int
 
-class pokemon_public(pokemon_base):
-    id_pokemon: int = Field(primary_key=True)
-    clase_1: clase_public
-    clase_2: clase_public | None
-    egg_group_1: egg_group_public | None
-    egg_group_2: egg_group_public | None
-    stats: estadistica_public | None
-    habilidad_1: habilidades_public | None
-    habilidad_2: habilidades_public | None
-
 class pokemon_equipo_public(pokemon_equipo_base):
     id_pokemon_equipo: int
     pokemon_base: pokemon_base
@@ -55,6 +45,16 @@ class pokemon_equipo_public_relations(pokemon_equipo_public):
     movimiento_4: movimiento_public | None
     evs: ev_public
     naturaleza: naturalezas_public
+
+class pokemon_public(pokemon_base):
+    id_pokemon: int = Field(primary_key=True)
+    clase_1: clase_public
+    clase_2: clase_public | None
+    egg_group_1: egg_group_public | None
+    egg_group_2: egg_group_public | None
+    stats: estadistica_public | None
+    habilidad_1: habilidades_public | None
+    habilidad_2: habilidades_public | None
 
 class pokemon_public_relations(pokemon_public):
     mov_tipo_huevo : list[movimiento_public] = []

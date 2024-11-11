@@ -20,7 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     with op.batch_alter_table('relacion_tipo') as batch_op:
-        batch_op.create_foreign_key('fk_relacion_id_clase', 'clases', ['id_relacion'], ['id_clase'])
+        batch_op.create_foreign_key('fk_relacion_id_clase', 'clases', ['id_clase_a_comparar'], ['id_clase'])
 
 
 def downgrade() -> None:
