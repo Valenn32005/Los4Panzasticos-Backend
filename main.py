@@ -10,7 +10,7 @@ from models.equipo_integrantes import equipo_integrantes
 from models.movimientos import movimientos
 from models.pokemons import pokemones
 from models.ev import ev
-from models.pokemon_equipo import pokemon_equipo, pokemon_equipo_create
+from models.pokemon_equipo import pokemon_equipo
 from models.naturalezas import naturalezas
 from endpoints.ep_teams.post_update_teams import validar_generacion, validar_cant_pokemones, validar_movimientos, validar_suma_evs
 
@@ -86,158 +86,134 @@ def create_team(session: SessionDep, equipo_a_crear: equipocreate):
     # Validar el equipo antes de crearlo
     if not validar_generacion(equipo_a_crear):
         raise HTTPException(
-            status_code=status.HTTP_406_NOT_ACCEPTABLE, 
-            detail="Fallo en la logica de la generacion del equipo."
-        )
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Fallo en la logica de la generacion del equipo.")
     elif not validar_cant_pokemones(equipo_a_crear):
         raise HTTPException(
-            status_code=status.HTTP_406_NOT_ACCEPTABLE,
-            detail="Cantidad de pokemones invalida."
-        )
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Cantidad de pokemones invalida.")
     elif not validar_suma_evs(equipo_a_crear):
         raise HTTPException(
-            status_code=status.HTTP_406_NOT_ACCEPTABLE,
-            detail="Suma de EVS mayor a 510."
-        )
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Suma de EVS mayor a 510.")
     elif not validar_movimientos(equipo_a_crear,session):
         raise HTTPException(
-            status_code=status.HTTP_406_NOT_ACCEPTABLE, 
-            detail="Movimientos asignados no validos."
-        )
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Movimientos asignados no validos.")
     equipo_validado = equipo(
         nombre=equipo_a_crear.nombre,
         generacion=equipo_a_crear.generacion
     )
-    
-    for pokemon_data in equipo_a_crear.pokemones_a_crear:
+    for info_pokemon in equipo_a_crear.pokemones_a_crear:
         ev_creada = ev(
-            hp=pokemon_data.evs.hp,
-            attack=pokemon_data.evs.attack,
-            defense=pokemon_data.evs.defense,
-            special_attack=pokemon_data.evs.special_attack,
-            special_defense=pokemon_data.evs.special_defense,
-            speed=pokemon_data.evs.speed
+            hp=info_pokemon.evs.hp,
+            attack=info_pokemon.evs.attack,
+            defense=info_pokemon.evs.defense,
+            special_attack=info_pokemon.evs.special_attack,
+            special_defense=info_pokemon.evs.special_defense,
+            speed=info_pokemon.evs.speed
         )
-        
         session.add(ev_creada)
         session.flush()
         
         pokemon_equipo_a_aniadir = pokemon_equipo(
-            id_pokemon_base=pokemon_data.id_pokemon_base,
-            id_movimiento_1=pokemon_data.id_movimiento_1,
-            id_movimiento_2=pokemon_data.id_movimiento_2,
-            id_movimiento_3=pokemon_data.id_movimiento_3,
-            id_movimiento_4=pokemon_data.id_movimiento_4,
+            id_pokemon_base=info_pokemon.id_pokemon_base,
+            id_movimiento_1=info_pokemon.id_movimiento_1,
+            id_movimiento_2=info_pokemon.id_movimiento_2,
+            id_movimiento_3=info_pokemon.id_movimiento_3,
+            id_movimiento_4=info_pokemon.id_movimiento_4,
             id_ev=ev_creada.id_EV,
-            id_naturaleza=pokemon_data.id_naturaleza
+            id_naturaleza=info_pokemon.id_naturaleza
         )
         equipo_validado.pokemons_equipo.append(pokemon_equipo_a_aniadir)
         session.add(pokemon_equipo_a_aniadir)
-
     session.add(equipo_validado)
     session.commit()
     session.refresh(equipo_validado)
-    
     return equipo_validado
 
 @app_pokemon.put("/teams/{equipo_id}")
-def update_team(equipo_id: int, equipo_data: equipocreate, session: SessionDep):
+def update_team(equipo_id: int, equipo_a_crear: equipocreate, session: SessionDep):
     equipo_existente = session.exec(select(equipo).where(equipo.id_equipo == equipo_id)).first()
     if not equipo_existente:
         raise HTTPException(status_code=404, detail="Equipo no encontrado")
-
-    equipo_existente.nombre = equipo_data.nombre
-    equipo_existente.generacion = equipo_data.generacion
-
-    pokemones_existentes = session.exec(
-        select(pokemon_equipo)
-        .join(equipo_integrantes, equipo_integrantes.id_pokemon_equipo == pokemon_equipo.id_pokemon_base)
-        .where(equipo_integrantes.id_equipo == equipo_id)
-    ).all()
-
+    if not validar_generacion(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Fallo en la logica de la generacion del equipo.")
+    elif not validar_cant_pokemones(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Cantidad de pokemones invalida.")
+    elif not validar_suma_evs(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Suma de EVS mayor a 510.")
+    elif not validar_movimientos(equipo_a_crear,session):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Movimientos asignados no validos.")
+    equipo_existente.nombre = equipo_a_crear.nombre
+    equipo_existente.generacion = equipo_a_crear.generacion
+    query=select(pokemon_equipo).join(equipo_integrantes, equipo_integrantes.id_pokemon_equipo == pokemon_equipo.id_pokemon_base).where(equipo_integrantes.id_equipo == equipo_id)
+    pokemones_existentes = session.exec(query).all()
     pokemones_existentes_dict = {pokemon.id_pokemon_base: pokemon for pokemon in pokemones_existentes}
-    ids_pokemones_a_crear = {pokemon_data.id_pokemon_base for pokemon_data in equipo_data.pokemones_a_crear}
-
+    ids_pokemones_a_crear = {pokemon_data.id_pokemon_base for pokemon_data in equipo_a_crear.pokemones_a_crear}
     for id_pokemon, pokemon_existente in pokemones_existentes_dict.items():
         if id_pokemon not in ids_pokemones_a_crear:
-            session.exec(
-                delete(equipo_integrantes)
-                .where(
-                    equipo_integrantes.id_equipo == equipo_id,
-                    equipo_integrantes.id_pokemon_equipo == id_pokemon
-                )
-            )
-            if session.exec(
-                select(equipo_integrantes)
-                .where(equipo_integrantes.id_pokemon_equipo == id_pokemon)
-            ).first() is None:
+            session.exec(delete(equipo_integrantes).where(equipo_integrantes.id_equipo == equipo_id,equipo_integrantes.id_pokemon_equipo == id_pokemon))
+            if session.exec(select(equipo_integrantes).where(equipo_integrantes.id_pokemon_equipo == id_pokemon)).first() is None:
                 session.delete(pokemon_existente)
-                ev_instance = session.exec(select(ev).where(ev.id_EV == pokemon_existente.evs.id_EV)).first()
-                if ev_instance:
-                    session.delete(ev_instance)
+                ev_a_eliminar = session.exec(select(ev).where(ev.id_EV == pokemon_existente.evs.id_EV)).first()
+                if ev_a_eliminar:
+                    session.delete(ev_a_eliminar)
 
-    for pokemon_data in equipo_data.pokemones_a_crear:
-        if pokemon_data.id_pokemon_base in pokemones_existentes_dict:
-            pokemon_existente = pokemones_existentes_dict[pokemon_data.id_pokemon_base]
-            pokemon_existente.id_naturaleza = pokemon_data.id_naturaleza
-            pokemon_existente.id_movimiento_1 = pokemon_data.id_movimiento_1
-            pokemon_existente.id_movimiento_2 = pokemon_data.id_movimiento_2
-            pokemon_existente.id_movimiento_3 = pokemon_data.id_movimiento_3
-            pokemon_existente.id_movimiento_4 = pokemon_data.id_movimiento_4
-
+    for info_pokemon in equipo_a_crear.pokemones_a_crear:
+        if info_pokemon.id_pokemon_base in pokemones_existentes_dict:
+            pokemon_existente = pokemones_existentes_dict[info_pokemon.id_pokemon_base]
+            pokemon_existente.id_naturaleza = info_pokemon.id_naturaleza
+            pokemon_existente.id_movimiento_1 = info_pokemon.id_movimiento_1
+            pokemon_existente.id_movimiento_2 = info_pokemon.id_movimiento_2
+            pokemon_existente.id_movimiento_3 = info_pokemon.id_movimiento_3
+            pokemon_existente.id_movimiento_4 = info_pokemon.id_movimiento_4
             if pokemon_existente.evs:
-                pokemon_existente.evs.hp = pokemon_data.evs.hp
-                pokemon_existente.evs.attack = pokemon_data.evs.attack
-                pokemon_existente.evs.defense = pokemon_data.evs.defense
-                pokemon_existente.evs.special_attack = pokemon_data.evs.special_attack
-                pokemon_existente.evs.special_defense = pokemon_data.evs.special_defense
-                pokemon_existente.evs.speed = pokemon_data.evs.speed
+                pokemon_existente.evs.hp = info_pokemon.evs.hp
+                pokemon_existente.evs.attack = info_pokemon.evs.attack
+                pokemon_existente.evs.defense = info_pokemon.evs.defense
+                pokemon_existente.evs.special_attack = info_pokemon.evs.special_attack
+                pokemon_existente.evs.special_defense = info_pokemon.evs.special_defense
+                pokemon_existente.evs.speed = info_pokemon.evs.speed
             else:
-                ev_instance = ev(
-                    hp=pokemon_data.evs.hp,
-                    attack=pokemon_data.evs.attack,
-                    defense=pokemon_data.evs.defense,
-                    special_attack=pokemon_data.evs.special_attack,
-                    special_defense=pokemon_data.evs.special_defense,
-                    speed=pokemon_data.evs.speed
+                nueva_ev = ev(
+                    hp=info_pokemon.evs.hp,
+                    attack=info_pokemon.evs.attack,
+                    defense=info_pokemon.evs.defense,
+                    special_attack=info_pokemon.evs.special_attack,
+                    special_defense=info_pokemon.evs.special_defense,
+                    speed=info_pokemon.evs.speed
                 )
-                session.add(ev_instance)
+                session.add(nueva_ev)
                 session.flush()
-                pokemon_existente.evs = ev_instance
-
+                pokemon_existente.evs = nueva_ev
         else:
-            ev_instance = ev(
-                hp=pokemon_data.evs.hp,
-                attack=pokemon_data.evs.attack,
-                defense=pokemon_data.evs.defense,
-                special_attack=pokemon_data.evs.special_attack,
-                special_defense=pokemon_data.evs.special_defense,
-                speed=pokemon_data.evs.speed
+            nueva_ev = ev(
+                hp=info_pokemon.evs.hp,
+                attack=info_pokemon.evs.attack,
+                defense=info_pokemon.evs.defense,
+                special_attack=info_pokemon.evs.special_attack,
+                special_defense=info_pokemon.evs.special_defense,
+                speed=info_pokemon.evs.speed
             )
-            session.add(ev_instance)
+            session.add(nueva_ev)
             session.flush()  
-
             nuevo_pokemon = pokemon_equipo(
-                id_pokemon_base=pokemon_data.id_pokemon_base,
-                evs=ev_instance,
-                id_naturaleza=pokemon_data.id_naturaleza,
-                id_movimiento_1=pokemon_data.id_movimiento_1,
-                id_movimiento_2=pokemon_data.id_movimiento_2,
-                id_movimiento_3=pokemon_data.id_movimiento_3,
-                id_movimiento_4=pokemon_data.id_movimiento_4
+                id_pokemon_base=info_pokemon.id_pokemon_base,
+                evs=nueva_ev,
+                id_naturaleza=info_pokemon.id_naturaleza,
+                id_movimiento_1=info_pokemon.id_movimiento_1,
+                id_movimiento_2=info_pokemon.id_movimiento_2,
+                id_movimiento_3=info_pokemon.id_movimiento_3,
+                id_movimiento_4=info_pokemon.id_movimiento_4
             )
             session.add(nuevo_pokemon)
             session.flush()  
-
-            nueva_relacion = equipo_integrantes(
-                id_equipo=equipo_id,
-                id_pokemon_equipo=nuevo_pokemon.id_pokemon_base
-            )
+            nueva_relacion = equipo_integrantes(id_equipo=equipo_id,id_pokemon_equipo=nuevo_pokemon.id_pokemon_base)
             session.add(nueva_relacion)
 
     session.commit()
     session.refresh(equipo_existente)  
-
     return equipo_existente
 
 @app_pokemon.delete("/teams/{equipo_id}")

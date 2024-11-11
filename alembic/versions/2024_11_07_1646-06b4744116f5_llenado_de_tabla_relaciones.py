@@ -1,7 +1,7 @@
 """Llenado de tabla relaciones
 
 Revision ID: 06b4744116f5
-Revises: 519e2a1d4385
+Revises: 18279c1d48d9
 Create Date: 2024-11-07 16:46:49.477981
 
 """
@@ -13,7 +13,7 @@ from seeds.seed_relaciones import seed_relaciones_clases
 
 # revision identifiers, used by Alembic.
 revision: str = '06b4744116f5'
-down_revision: Union[str, None] = '519e2a1d4385'
+down_revision: Union[str, None] = '18279c1d48d9'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -7,7 +7,7 @@ from models.clase import clases
 from models.movimientos import movimientos
 from models.egg_group import egg_group 
 from models.habilidades import habilidades
-from models.relacion_tipo import relacion_tipo
+
 
 class pokemon_base(SQLModel):
     nombre: str
@@ -31,7 +31,7 @@ class pokemones(pokemon_base, table=True):
     habilidad_1: habilidades | None = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_habilidad_1"})
     habilidad_2: habilidades | None = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_habilidad_2"})
     clase_1: clases = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_clase_1"})
-    clase_2: clases = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_clase_2"})    
+    clase_2: clases | None = Relationship(sa_relationship_kwargs={"foreign_keys": "pokemones.id_clase_2"})    
     stats: estadisticas = Relationship()
     mov_tipo_huevo: list["movimientos"] = Relationship(back_populates="pokemones_por_egg", link_model=pokemones_mov_huevo)
     mov_tipo_lvlup: list["movimientos"] = Relationship(back_populates="pokemones_por_lvlup", link_model=pokemones_mov_lvlup)

@@ -9,7 +9,7 @@ class movimiento_base(SQLModel):
     potencia: int | None
     precision: int | None
     usos: int | None
-    generacion: int | None
+    generacion: str | None
     categoria: str | None
     effect: str | None
 
