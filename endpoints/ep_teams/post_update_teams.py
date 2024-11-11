@@ -1,37 +1,17 @@
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel 
-  
-lista_stats_posibles = ["hp","attack","defense","special-attack","special-defense","speed"]
+from sqlmodel import select
+import sys
+sys.path.append("/home/usuario/tp2/tp2_parte2/LosCuatroPanzasticos")
+from functions import obtener_lineas
+from database import SessionDep
+from models.equipo import equipocreate
+from models.pokemones_mov_huevo import pokemones_mov_huevo
+from models.pokemones_mov_lvlup import pokemones_mov_lvlup
+from models.pokemones_mov_maquina import pokemones_mov_maquina
 
-class pokemon_equipo(BaseModel):
-    id_pokemon_equipo: int | None = None
-    id_pokemon_base: int
-    ids_movimientos: list[int]
-    ids_habilidades: list[int] | None
-    EV: dict['str', 'int']
-    estadisticas : list[str] | None = None
-    naturaleza: int
-
-class equipo(BaseModel):
-    id_equipo: int
-    nombre: str
-    generacion: int
-    pokemones: list[pokemon_equipo]
-
-class pokemon_equipo_create(BaseModel):
-    id_pokemon_base: int
-    ids_movimientos: list[int]
-    EV: dict['str', 'int']
-    naturaleza: int
-
-class equipocreate(BaseModel):
-    nombre: str
-    generacion: int
-    pokemones:list[pokemon_equipo_create]
-
-app_pokemon = FastAPI()
+lista_moves=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv")
     
 def obtener_pokemons_generacion(id_gen, pokemon_csv):
+    lineas_pokemon_csv=obtener_lineas(pokemon_csv)
     limites_generacion = {
         1: 151,
         2: 251,
@@ -49,101 +29,59 @@ def obtener_pokemons_generacion(id_gen, pokemon_csv):
 
     pokemons_generacion = []
     
-    for linea in pokemon_csv:
+    for linea in lineas_pokemon_csv:
         pokemon_id = int(linea[0])
-        pokemon_nombre = int(linea[0])
-        
         if pokemon_id <= limites_generacion[id_gen]:
-            pokemons_generacion.append(pokemon_nombre)
+            pokemons_generacion.append(pokemon_id)
     
     return pokemons_generacion
 
-def validar_generacion(generacion):
-    if generacion > 9 or generacion < 1:
+def validar_generacion(equipo_a_crear: equipocreate):
+    pokemon_csv="/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv"
+    lista_generaciones=obtener_pokemons_generacion(equipo_a_crear.generacion,pokemon_csv)
+    if equipo_a_crear.generacion > 9 or equipo_a_crear.generacion < 1:
         return False
-    return True
-
-def validar_generacion_pokemones(lista_generaciones,equipo):
-    for i in range(len(equipo.pokemones)):
-        if equipo.pokemones[i].id_pokemon_base not in lista_generaciones:
+    for i in range(len(equipo_a_crear.pokemones_a_crear)):
+        if equipo_a_crear.pokemones_a_crear[i].id_pokemon_base not in lista_generaciones:
             return False
     return True
 
-def validar_evs_pokemones(equipo):
-    for i in range(len(equipo.pokemones)):
-        for clave in equipo.pokemones[i].EV.keys():
-            if clave not in lista_stats_posibles:
-                return False
-    return True
-
-def validar_suma_evs(equipo):
-    for pokemon in equipo.pokemones:
-        suma_evs = sum(pokemon.EV.values())
-    if suma_evs > 510:
-        return False
-    return True
-
-def validar_cant_pokemones(equipo):
-    if len(equipo.pokemones) > 6:
+def validar_suma_evs(equipo: equipocreate) -> bool:
+    for pokemon in equipo.pokemones_a_crear:
+        suma_evs = sum(
+            getattr(pokemon.evs, stat) for stat in ['hp', 'attack', 'defense', 'special_attack', 'special_defense', 'speed']
+        )
+        if suma_evs > 510:
             return False
     return True
 
-def validar_moves(equipo,lista_moves):
-    for i in range(len(equipo.pokemones)):
-        for movimiento in equipo.pokemones[i].ids_movimientos:
-            existe_el_mov=False
-            for linea in lista_moves:
-                if int(linea[0]) == movimiento:
-                    existe_el_mov=True
-                    if int(linea[2]) > equipo.generacion:
-                        return False
-                    break
-            if not existe_el_mov:
+def validar_cant_pokemones(equipo: equipocreate):
+    if len(equipo.pokemones_a_crear) > 6:
+            return False
+    return True
+
+def validar_movimientos(equipo: equipocreate,session: SessionDep) -> bool:
+    for pokemon in equipo.pokemones_a_crear:
+        movimientos = [
+            pokemon.id_movimiento_1,
+            pokemon.id_movimiento_2,
+            pokemon.id_movimiento_3,
+            pokemon.id_movimiento_4
+        ]
+        for movimiento in movimientos:
+            if movimiento is None:
+                continue
+            existe_en_maquina = session.exec(select(pokemones_mov_maquina).where(pokemones_mov_maquina.id_pokemon == pokemon.id_pokemon_base,pokemones_mov_maquina.id_movimiento == movimiento)).first() is not None
+            
+            existe_en_lvlup = session.exec(select(pokemones_mov_lvlup).where(pokemones_mov_lvlup.id_pokemon == pokemon.id_pokemon_base,pokemones_mov_lvlup.id_movimiento == movimiento)).first() is not None
+            
+            existe_en_egg = session.exec(select(pokemones_mov_huevo).where(pokemones_mov_huevo.id_pokemon == pokemon.id_pokemon_base,pokemones_mov_huevo.id_movimiento == movimiento)).first() is not None
+            
+            if not (existe_en_maquina or existe_en_lvlup or existe_en_egg):
                 return False
     return True
 
-def validar_equipo(equipo: equipocreate):
-    from functions import obtener_lineas
-    pokemon_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv")
-    moves_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv")
-    generacion_valida = obtener_pokemons_generacion(equipo.generacion,pokemon_csv)
-    
-    if not validar_generacion(equipo.generacion):
-        return False
-    
-    if not validar_evs_pokemones(equipo):
-        return False
-    
-    if validar_moves(equipo,moves_csv) and validar_cant_pokemones(equipo) and validar_suma_evs(equipo) and validar_generacion_pokemones(generacion_valida,equipo):
+def validar_equipo(equipo: equipocreate):    
+    if validar_cant_pokemones(equipo) and validar_suma_evs(equipo):
         return True
     return False
-
-def validar_y_corregir_evs(equipo):
-    for pokemon in equipo.pokemones:
-        # Agregar las claves faltantes con valor 0
-        for stat in lista_stats_posibles:
-            if stat not in pokemon.EV:
-                pokemon.EV[stat] = 0
-    return equipo
-
-def finalizar_creacion(equipo_a_crear):
-    from main import lista_equipos
-    pokemones_a_crear = []
-    for pokemon in equipo_a_crear.pokemones:
-        pokemon = pokemon.model_dump()
-        pokemon["ids_habilidades"] = None
-        pokemones_a_crear.append(pokemon)
-    pokemones_aptos = [pokemon_equipo(**pokemon) for pokemon in pokemones_a_crear]
-    Equipo = equipo(
-        id_equipo=len(lista_equipos),
-        nombre=equipo_a_crear.nombre,
-        generacion=equipo_a_crear.generacion,
-        pokemones=pokemones_aptos
-    )
-
-    equipo_finalizado=validar_y_corregir_evs(Equipo)
-    contador_id_equipo=0
-    for pokemon in equipo_finalizado.pokemones:
-        pokemon.id_pokemon_equipo = contador_id_equipo
-        contador_id_equipo +=1
-    return equipo_finalizado

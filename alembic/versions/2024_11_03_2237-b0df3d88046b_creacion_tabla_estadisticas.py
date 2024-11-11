@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         'estadisticas',
-        sa.Column('id_stats', sa.Integer, primary_key=True, nullable=False),
+        sa.Column('id_stats', sa.Integer, primary_key=True, autoincrement=True, nullable=False),
         sa.Column('hp', sa.Integer, nullable=False),
         sa.Column('attack', sa.Integer, nullable=False),
         sa.Column('defense', sa.Integer, nullable=False),
