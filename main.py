@@ -1,25 +1,22 @@
-from fastapi import FastAPI, HTTPException, status, Depends
-from typing import Annotated, List
+from fastapi import FastAPI, HTTPException, status
+from typing import List
+from sqlmodel import select, delete
+import sys
+sys.path.append("/home/usuario/tp2/tp2_parte2/LosCuatroPanzasticos")
+from database import SessionDep
 from models.publics import pokemon_public, pokemon_public_relations, equipo_public, equipo_public_relations, movimiento_public, movimiento_public_relations, naturalezas_public
-from models.pokemons import pokemones
-from models.pokemon_equipo import pokemon_equipo
-from models.ev import ev
-from models.equipo import equipo, equipocreate
+from models.equipo import equipocreate, equipo
+from models.equipo_integrantes import equipo_integrantes
 from models.movimientos import movimientos
+from models.pokemons import pokemones
+from models.ev import ev
+from models.pokemon_equipo import pokemon_equipo, pokemon_equipo_create
 from models.naturalezas import naturalezas
-from endpoints.ep_teams.post_update_teams import validar_equipo,finalizar_creacion
-from sqlmodel import create_engine, Session, select
-
-SQLITE_FILE_PATH = "db_generico.db"
-
-engine = create_engine(f"sqlite:///{SQLITE_FILE_PATH}")
-
-def get_db():
-    with Session(engine) as session:
-        yield session
-SessionDep = Annotated[Session, Depends(get_db)]
+from endpoints.ep_teams.post_update_teams import validar_generacion, validar_cant_pokemones, validar_movimientos, validar_suma_evs
 
 app_pokemon = FastAPI()
+
+
 
 #ENDPOINTS POKEMONS
 @app_pokemon.get("/")
@@ -66,7 +63,7 @@ def mostrar_movimientos(session:SessionDep) -> List[movimiento_public]:
 def mostrar_movimiento(session:SessionDep,movimiento_id: int) -> movimiento_public:
     movimiento_a_mostrar = session.exec(select(movimientos).where(movimientos.id_movimiento == movimiento_id)).first()
     if not movimiento_a_mostrar:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'No existe el movimiento con ID {movimiento_id}')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'No existe el movimiento con ID{movimiento_id}')
     return movimiento_a_mostrar
 
 #ENDPOINTS TEAMS
@@ -87,12 +84,26 @@ def mostrar_equipo(equipo_id: int, session:SessionDep) -> equipo_public_relation
 @app_pokemon.post("/teams/", status_code=status.HTTP_201_CREATED)
 def create_team(session: SessionDep, equipo_a_crear: equipocreate):
     # Validar el equipo antes de crearlo
-    ##if not validar_equipo(equipo_a_crear):
-    ##    raise HTTPException(
-    ##        status_code=status.HTTP_406_NOT_ACCEPTABLE, 
-    ##        detail="Equipo a crear no válido, posible fallo en EVs o lógica que no se alinea con lo ingresado en la generación."
-    ##    )
-    
+    if not validar_generacion(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, 
+            detail="Fallo en la logica de la generacion del equipo."
+        )
+    elif not validar_cant_pokemones(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE,
+            detail="Cantidad de pokemones invalida."
+        )
+    elif not validar_suma_evs(equipo_a_crear):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE,
+            detail="Suma de EVS mayor a 510."
+        )
+    elif not validar_movimientos(equipo_a_crear,session):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, 
+            detail="Movimientos asignados no validos."
+        )
     equipo_validado = equipo(
         nombre=equipo_a_crear.nombre,
         generacion=equipo_a_crear.generacion
@@ -129,25 +140,110 @@ def create_team(session: SessionDep, equipo_a_crear: equipocreate):
     
     return equipo_validado
 
-@app_pokemon.put("/teams/{id_equipo}")
-def actualizar_equipo(id_equipo: int, equipo_a_actualizar:equipocreate):
-    for i,a in enumerate(lista_equipos):
-        if a.id_equipo== id_equipo and validar_equipo(equipo_a_actualizar):
-            equipo_finalizado=finalizar_creacion(equipo_a_actualizar)
-            lista_equipos[i] = equipo_finalizado
-            return equipo_a_actualizar
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_406_NOT_ACCEPTABLE, detail='Actualizaciones no validas, posible fallo en EVs o logica que no se alinea a lo ingresado en la generacion'
+@app_pokemon.put("/teams/{equipo_id}")
+def update_team(equipo_id: int, equipo_data: equipocreate, session: SessionDep):
+    equipo_existente = session.exec(select(equipo).where(equipo.id_equipo == equipo_id)).first()
+    if not equipo_existente:
+        raise HTTPException(status_code=404, detail="Equipo no encontrado")
+
+    equipo_existente.nombre = equipo_data.nombre
+    equipo_existente.generacion = equipo_data.generacion
+
+    pokemones_existentes = session.exec(
+        select(pokemon_equipo)
+        .join(equipo_integrantes, equipo_integrantes.id_pokemon_equipo == pokemon_equipo.id_pokemon_base)
+        .where(equipo_integrantes.id_equipo == equipo_id)
+    ).all()
+
+    pokemones_existentes_dict = {pokemon.id_pokemon_base: pokemon for pokemon in pokemones_existentes}
+    ids_pokemones_a_crear = {pokemon_data.id_pokemon_base for pokemon_data in equipo_data.pokemones_a_crear}
+
+    for id_pokemon, pokemon_existente in pokemones_existentes_dict.items():
+        if id_pokemon not in ids_pokemones_a_crear:
+            session.exec(
+                delete(equipo_integrantes)
+                .where(
+                    equipo_integrantes.id_equipo == equipo_id,
+                    equipo_integrantes.id_pokemon_equipo == id_pokemon
+                )
             )
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND, detail='Equipo no encontrado'
-    )
+            if session.exec(
+                select(equipo_integrantes)
+                .where(equipo_integrantes.id_pokemon_equipo == id_pokemon)
+            ).first() is None:
+                session.delete(pokemon_existente)
+                ev_instance = session.exec(select(ev).where(ev.id_EV == pokemon_existente.evs.id_EV)).first()
+                if ev_instance:
+                    session.delete(ev_instance)
+
+    for pokemon_data in equipo_data.pokemones_a_crear:
+        if pokemon_data.id_pokemon_base in pokemones_existentes_dict:
+            pokemon_existente = pokemones_existentes_dict[pokemon_data.id_pokemon_base]
+            pokemon_existente.id_naturaleza = pokemon_data.id_naturaleza
+            pokemon_existente.id_movimiento_1 = pokemon_data.id_movimiento_1
+            pokemon_existente.id_movimiento_2 = pokemon_data.id_movimiento_2
+            pokemon_existente.id_movimiento_3 = pokemon_data.id_movimiento_3
+            pokemon_existente.id_movimiento_4 = pokemon_data.id_movimiento_4
+
+            if pokemon_existente.evs:
+                pokemon_existente.evs.hp = pokemon_data.evs.hp
+                pokemon_existente.evs.attack = pokemon_data.evs.attack
+                pokemon_existente.evs.defense = pokemon_data.evs.defense
+                pokemon_existente.evs.special_attack = pokemon_data.evs.special_attack
+                pokemon_existente.evs.special_defense = pokemon_data.evs.special_defense
+                pokemon_existente.evs.speed = pokemon_data.evs.speed
+            else:
+                ev_instance = ev(
+                    hp=pokemon_data.evs.hp,
+                    attack=pokemon_data.evs.attack,
+                    defense=pokemon_data.evs.defense,
+                    special_attack=pokemon_data.evs.special_attack,
+                    special_defense=pokemon_data.evs.special_defense,
+                    speed=pokemon_data.evs.speed
+                )
+                session.add(ev_instance)
+                session.flush()
+                pokemon_existente.evs = ev_instance
+
+        else:
+            ev_instance = ev(
+                hp=pokemon_data.evs.hp,
+                attack=pokemon_data.evs.attack,
+                defense=pokemon_data.evs.defense,
+                special_attack=pokemon_data.evs.special_attack,
+                special_defense=pokemon_data.evs.special_defense,
+                speed=pokemon_data.evs.speed
+            )
+            session.add(ev_instance)
+            session.flush()  
+
+            nuevo_pokemon = pokemon_equipo(
+                id_pokemon_base=pokemon_data.id_pokemon_base,
+                evs=ev_instance,
+                id_naturaleza=pokemon_data.id_naturaleza,
+                id_movimiento_1=pokemon_data.id_movimiento_1,
+                id_movimiento_2=pokemon_data.id_movimiento_2,
+                id_movimiento_3=pokemon_data.id_movimiento_3,
+                id_movimiento_4=pokemon_data.id_movimiento_4
+            )
+            session.add(nuevo_pokemon)
+            session.flush()  
+
+            nueva_relacion = equipo_integrantes(
+                id_equipo=equipo_id,
+                id_pokemon_equipo=nuevo_pokemon.id_pokemon_base
+            )
+            session.add(nueva_relacion)
+
+    session.commit()
+    session.refresh(equipo_existente)  
+
+    return equipo_existente
 
 @app_pokemon.delete("/teams/{equipo_id}")
 def eliminar_equipos_por_id(session:SessionDep,equipo_id: int) -> equipo_public:
     equipo_buscado=session.exec(select(equipo).where(equipo.id_equipo==equipo_id)).first()
-    if not equipo:
+    if not equipo_buscado:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Equipo de ID {equipo_id} no existente")
     session.delete(equipo_buscado)
     session.commit()
