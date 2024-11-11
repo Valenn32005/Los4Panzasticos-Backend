@@ -1,6 +1,6 @@
 from sqlmodel import Session, select
 from database import engine  
-from models.relacion_tipo import relacion_tipo
+from models.clase import relacion_tipo
 from seeds.seed_functions import obtener_relaciones_clases
 
 lista_relaciones = obtener_relaciones_clases()

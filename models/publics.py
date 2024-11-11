@@ -1,6 +1,6 @@
 from sqlmodel import Field
 from models.pokemons import pokemon_base
-from models.clase import clase_base
+from models.clase import clase_base, RelacionTipoBase
 from models.egg_group import egg_base
 from models.movimientos import movimiento_base
 from models.equipo import equipo_base
@@ -9,7 +9,6 @@ from models.naturalezas import naturaleza_base
 from models.estadisticas import estadistica_base
 from models.ev import ev_base
 from models.pokemon_equipo import pokemon_equipo_base
-from models.relacion_tipo import RelacionTipoBase
 
 class relacion_tipo_public(RelacionTipoBase):
     id_relacion: int
@@ -38,7 +37,7 @@ class naturalezas_public(naturaleza_base):
 class pokemon_public(pokemon_base):
     id_pokemon: int = Field(primary_key=True)
     clase_1: clase_public
-    clase_2: clase_public
+    clase_2: clase_public | None
     egg_group_1: egg_group_public | None
     egg_group_2: egg_group_public | None
     stats: estadistica_public | None
