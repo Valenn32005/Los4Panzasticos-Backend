@@ -3,6 +3,7 @@ import sys
 sys.path.append("/home/usuario/tp2/tp2_parte2/LosCuatroPanzasticos")
 from functions import obtener_lineas
 from database import SessionDep
+from models.pokemons import pokemones
 from models.equipo import equipocreate
 from models.pokemones_mov_huevo import pokemones_mov_huevo
 from models.pokemones_mov_lvlup import pokemones_mov_lvlup
@@ -45,6 +46,13 @@ def validar_generacion(equipo_a_crear: equipocreate):
         if equipo_a_crear.pokemones_a_crear[i].id_pokemon_base not in lista_generaciones:
             return False
     return True
+
+def validar_pokemons(equipo_a_crear: equipocreate,session: SessionDep):
+    for pokemon in equipo_a_crear.pokemones_a_crear:
+        existe_pokemon = session.exec(select(pokemones).where(pokemones.id_pokemon==pokemon.id_pokemon_base)).first()
+        if not existe_pokemon:
+            return False
+        return True
 
 def validar_suma_evs(equipo: equipocreate) -> bool:
     for pokemon in equipo.pokemones_a_crear:

@@ -26,7 +26,7 @@ def upgrade() -> None:
        sa.Column('potencia', sa.Integer),
        sa.Column('precision', sa.Integer),
        sa.Column('usos', sa.Integer),
-       sa.Column('generacion', sa.Text, nullable=False),
+       sa.Column('generacion', sa.Integer, nullable=False),
        sa.Column('categoria', sa.Text, nullable=False),
        sa.Column('effect', sa.Text, nullable=False),
    )     

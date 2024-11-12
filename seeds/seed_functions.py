@@ -1,8 +1,9 @@
 import sys
 sys.path.append("/home/usuario/tp2/tp2_parte2/LosCuatroPanzasticos")
 from functions import obtener_lineas
-from models.clase import clases, relacion_tipo
+from models.clase import clases
 from models.egg_group import egg_group
+from models.clase import relacion_tipo
 from models.estadisticas import estadisticas
 from models.pokemons import pokemones
 from models.habilidades import habilidades
@@ -15,20 +16,20 @@ from models.pokemones_mov_maquina import pokemones_mov_maquina
 lista_huevo_nombre_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/egg_group_prose.csv")
 lineas_type_efficacy_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/type_efficacy.csv")
 lineas_stats_csv = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_stats.csv")
-lineas_pokemon_csv=obtener_lineas('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon.csv')
-lineas_pokemon_types_csv=obtener_lineas('/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_types.csv')
-lineas_type_names_csv=obtener_lineas('/home/fede/tp2/tp2_parte1/archivos_csv/type_names.csv')
-lineas_habilidades_pokemon = obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv")
-lineas_huevos_pokemon= obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_egg_groups.csv")
-lineas_habilidades= obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/ability_names.csv")
-lineas_naturalezas=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/natures.csv")
-lineas_nombres_naturalezas=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/nature_names.csv")
-lineas_movimientos=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/moves.csv")
-lineas_generation_names=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/generation_names.csv")
-lineas_move_dagame_class_prose=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv")
-lineas_move_effect_prose=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv")
-lineas_pokemon_moves=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv")
-lineas_types_csv=obtener_lineas("/home/fede/tp2/tp2_parte1/archivos_csv/types.csv")
+lineas_pokemon_csv=obtener_lineas('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon.csv')
+lineas_pokemon_types_csv=obtener_lineas('/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_types.csv')
+lineas_type_names_csv=obtener_lineas('/home/usuario/tp2/tp2_parte1/archivos_csv/type_names.csv')
+lineas_habilidades_pokemon = obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_abilities.csv")
+lineas_huevos_pokemon= obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_egg_groups.csv")
+lineas_habilidades= obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/ability_names.csv")
+lineas_naturalezas=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/natures.csv")
+lineas_nombres_naturalezas=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/nature_names.csv")
+lineas_movimientos=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/moves.csv")
+lineas_generation_names=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/generation_names.csv")
+lineas_move_dagame_class_prose=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/move_damage_class_prose.csv")
+lineas_move_effect_prose=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/move_effect_prose.csv")
+lineas_pokemon_moves=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/pokemon_moves.csv")
+lineas_types_csv=obtener_lineas("/home/usuario/tp2/tp2_parte1/archivos_csv/types.csv")
 
 def obtener_egg_groups(id,indice_huevo):
     species_id = None
@@ -131,13 +132,6 @@ def obtener_tipo_mov (id_tipo):
             tipo_movimiento = linea_tipos[2]
     return tipo_movimiento
 
-def obtener_generacion_mov (id_generacion):
-    generacion_movimiento = ''
-    for linea_generacion in lineas_generation_names:
-        if (id_generacion == int(linea_generacion[0]) and int(linea_generacion[1]) == 7):
-            generacion_movimiento = linea_generacion[2]
-    return generacion_movimiento
-
 def obtener_categoria_mov (id_tipo_danio):
     tipo_danio_movimiento = ''
     for linea_tipo_danio in lineas_move_dagame_class_prose:
@@ -185,7 +179,7 @@ def completar_movimiento(linea):
                              potencia = potencia_final,
                              precision = precision_final,
                              usos = usos_final,
-                             generacion = obtener_generacion_mov(int(linea[2]),),
+                             generacion = int(linea[2]),
                              categoria = obtener_categoria_mov(int(linea[9])),
                              effect = obtener_efecto_mov(int(linea[10]), chance_efecto_final))  
     return movimiento
@@ -321,3 +315,4 @@ def obtener_stats():
     for id in lista_ids:
         lista_stats.append(stat_individual(id))
     return lista_stats
+
