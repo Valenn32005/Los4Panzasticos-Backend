@@ -44,12 +44,10 @@ PARTE_2:
 	
 					sudo apt update
 					sudo apt install nombre_del_paquete
-     
     			- utilizando ambiente virtual:
 	
 					pip update
 					pip install nombre_del_paquete
-    
   	2. En esta parte encontrara el mismo backend de la parte_1 pero refactorizado para usar datos persistidos de la base de datos.
    
    	3. Se realizo:
