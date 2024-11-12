@@ -12,7 +12,7 @@ from models.pokemons import pokemones
 from models.ev import ev
 from models.pokemon_equipo import pokemon_equipo
 from models.naturalezas import naturalezas
-from endpoints.ep_teams.post_update_teams import validar_generacion, validar_cant_pokemones, validar_movimientos, validar_suma_evs
+from endpoints.ep_teams.post_update_teams import validar_generacion, validar_cant_pokemones, validar_movimientos, validar_suma_evs, validar_pokemons
 
 app_pokemon = FastAPI()
 
@@ -37,10 +37,10 @@ def show(pokemon_id: int, session: SessionDep) ->pokemon_public_relations:
     return pokemon_a_mostrar
 
 @app_pokemon.get("/pokemons/moves/{id_move}")
-def obtener_pokemons_por_movimiento(session: SessionDep,id_move:int) -> List[movimiento_public_relations]:
-    nombres_por_move = session.exec(select(movimientos).where(movimientos.id_movimiento == id_move))
-    if nombres_por_move is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"ID de movimiento no valida")
+def obtener_pokemons_por_movimiento(session: SessionDep, id_move: int) -> List[movimiento_public_relations]:
+    nombres_por_move = session.exec(select(movimientos).where(movimientos.id_movimiento == id_move)).all()
+    if not nombres_por_move:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ID de movimiento no válida")
     return nombres_por_move
 
 @app_pokemon.delete("/pokemons/{pokemon_id}")
@@ -83,7 +83,9 @@ def mostrar_equipo(equipo_id: int, session:SessionDep) -> equipo_public_relation
 
 @app_pokemon.post("/teams/", status_code=status.HTTP_201_CREATED)
 def create_team(session: SessionDep, equipo_a_crear: equipocreate):
-    # Validar el equipo antes de crearlo
+    if not validar_pokemons(equipo_a_crear, session):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Id de pokemones ingresadas no validas")
     if not validar_generacion(equipo_a_crear):
         raise HTTPException(
             status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Fallo en la logica de la generacion del equipo.")
@@ -133,6 +135,9 @@ def update_team(equipo_id: int, equipo_a_crear: equipocreate, session: SessionDe
     equipo_existente = session.exec(select(equipo).where(equipo.id_equipo == equipo_id)).first()
     if not equipo_existente:
         raise HTTPException(status_code=404, detail="Equipo no encontrado")
+    if not validar_pokemons(equipo_a_crear,session):
+        raise HTTPException(
+            status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Id de pokemones ingresadas no validas")
     if not validar_generacion(equipo_a_crear):
         raise HTTPException(
             status_code=status.HTTP_406_NOT_ACCEPTABLE, detail="Fallo en la logica de la generacion del equipo.")

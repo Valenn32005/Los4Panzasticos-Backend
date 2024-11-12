@@ -20,6 +20,9 @@ class ev_public(ev_base):
     pass
 
 class clase_public(clase_base):
+    pass    
+
+class clase_public_relations(clase_public):
     relaciones: list[relacion_tipo_public] = []
 
 class egg_group_public(egg_base):
@@ -46,6 +49,9 @@ class pokemon_equipo_public_relations(pokemon_equipo_public):
     evs: ev_public
     naturaleza: naturalezas_public
 
+class pokemon_public_simple(pokemon_base):
+    id_pokemon: int = Field(primary_key=True)
+
 class pokemon_public(pokemon_base):
     id_pokemon: int = Field(primary_key=True)
     clase_1: clase_public
@@ -69,6 +75,6 @@ class equipo_public_relations(equipo_base):
     pokemons_equipo: list[pokemon_equipo_public_relations] = []
 
 class movimiento_public_relations(movimiento_base):
-    pokemones_por_egg: list[pokemon_public] | None = []
-    pokemones_por_lvlup: list[pokemon_public] | None = []
-    pokemones_por_maquina: list[pokemon_public] | None = []
+    pokemones_por_egg: list[pokemon_public_simple] | None = []
+    pokemones_por_lvlup: list[pokemon_public_simple] | None = []
+    pokemones_por_maquina: list[pokemon_public_simple] | None = []
