@@ -60,7 +60,7 @@ def mostrar_movimientos(session:SessionDep) -> List[movimiento_public]:
     return movimientos_a_mostrar
 
 @app_pokemon.get("/moves/{movimiento_id}")
-def mostrar_movimiento(session:SessionDep,movimiento_id: int) -> movimiento_public:
+def mostrar_movimiento(session:SessionDep,movimiento_id: int) -> movimiento_public_relations:
     movimiento_a_mostrar = session.exec(select(movimientos).where(movimientos.id_movimiento == movimiento_id)).first()
     if not movimiento_a_mostrar:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'No existe el movimiento con ID{movimiento_id}')
