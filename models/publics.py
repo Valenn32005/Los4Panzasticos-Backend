@@ -69,7 +69,6 @@ class pokemon_public_relations(pokemon_public):
 
 class equipo_public(equipo_base):
     id_equipo: int
-    pokemons_equipo: list[pokemon_equipo_public] = []
 
 class equipo_public_relations(equipo_base):
     pokemons_equipo: list[pokemon_equipo_public_relations] = []
