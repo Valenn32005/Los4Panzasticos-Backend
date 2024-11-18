@@ -32,7 +32,7 @@ class estadistica_public(estadistica_base):
     pass
 
 class movimiento_public(movimiento_base):
-    pass
+    id_movimiento: int
 
 class naturalezas_public(naturaleza_base):
     id_naturalezas: int
@@ -74,6 +74,7 @@ class equipo_public_relations(equipo_base):
     pokemons_equipo: list[pokemon_equipo_public_relations] = []
 
 class movimiento_public_relations(movimiento_base):
+    id_movimiento: int
     pokemones_por_egg: list[pokemon_public_simple] | None = []
     pokemones_por_lvlup: list[pokemon_public_simple] | None = []
     pokemones_por_maquina: list[pokemon_public_simple] | None = []
