@@ -156,12 +156,12 @@ def update_team(equipo_id: int, equipo_a_crear: equipocreate, session: SessionDe
     pokemones_existentes = session.exec(query).all()
     pokemones_existentes_dict = {pokemon.id_pokemon_base: pokemon for pokemon in pokemones_existentes}
     ids_pokemones_a_crear = {pokemon_data.id_pokemon_base for pokemon_data in equipo_a_crear.pokemones_a_crear}
-    for id_pokemon, pokemon_existente in pokemones_existentes_dict.items():
-        if id_pokemon not in ids_pokemones_a_crear:
-            session.exec(delete(equipo_integrantes).where(equipo_integrantes.id_equipo == equipo_id,equipo_integrantes.id_pokemon_equipo == id_pokemon))
-            if session.exec(select(equipo_integrantes).where(equipo_integrantes.id_pokemon_equipo == id_pokemon)).first() is None:
-                session.delete(pokemon_existente)
-                ev_a_eliminar = session.exec(select(ev).where(ev.id_EV == pokemon_existente.evs.id_EV)).first()
+    for pokemon in pokemones_existentes_dict.values():
+        if pokemon.id_pokemon_base not in ids_pokemones_a_crear:
+            session.exec(delete(equipo_integrantes).where(equipo_integrantes.id_equipo == equipo_id,equipo_integrantes.id_pokemon_equipo == pokemon.id_pokemon_equipo))
+            if session.exec(select(equipo_integrantes).where(equipo_integrantes.id_pokemon_equipo == pokemon.id_pokemon_equipo)).first() is None:
+                session.delete(pokemon)
+                ev_a_eliminar = session.exec(select(ev).where(ev.id_EV == pokemon.id_ev)).first()
                 if ev_a_eliminar:
                     session.delete(ev_a_eliminar)
 
@@ -214,7 +214,7 @@ def update_team(equipo_id: int, equipo_a_crear: equipocreate, session: SessionDe
             )
             session.add(nuevo_pokemon)
             session.flush()  
-            nueva_relacion = equipo_integrantes(id_equipo=equipo_id,id_pokemon_equipo=nuevo_pokemon.id_pokemon_base)
+            nueva_relacion = equipo_integrantes(id_equipo=equipo_id,id_pokemon_equipo=nuevo_pokemon.id_pokemon_equipo)
             session.add(nueva_relacion)
 
     session.commit()
